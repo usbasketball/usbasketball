@@ -24,6 +24,8 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_7c0525bf499ee6ddfb90ddfff60da17e } from '../../../payload/components/LogoutButton'
 import { default as default_2337fd74da49886ee65c41724e854c1f } from '../../../payload/components/AuthLoginLink'
+import { default as default_a1b2c3d4e5f60718293a4b5c6d7e8f90 } from '../../../payload/components/AdminLogo'
+import { default as default_0f9e8d7c6b5a49382716f5e4d3c2b1a0 } from '../../../payload/components/AdminIcon'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -55,6 +57,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/payload/components/LogoutButton#default": default_7c0525bf499ee6ddfb90ddfff60da17e,
   "/payload/components/AuthLoginLink#default": default_2337fd74da49886ee65c41724e854c1f,
+  "/payload/components/AdminLogo#default": default_a1b2c3d4e5f60718293a4b5c6d7e8f90,
+  "/payload/components/AdminIcon#default": default_0f9e8d7c6b5a49382716f5e4d3c2b1a0,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }
