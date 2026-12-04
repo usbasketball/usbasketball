@@ -46,12 +46,23 @@ export const auth0Strategy: AuthStrategy = {
     const session = await auth0.getSession();
     const email = session?.user?.email?.toLowerCase();
     // Fail closed: the claim must be present and true, not merely not-false.
-    if (!email || session?.user?.email_verified !== true) return { user: null };
+    if (!email || session?.user?.email_verified !== true) {
+      if (session) console.warn("[payload auth0] denied: email missing or not verified");
+      return { user: null };
+    }
 
     const permissions = allowedFallback(email)
       ? ALL_CMS_PERMISSIONS
       : tokenPermissions(session?.tokenSet?.accessToken);
-    if (permissions.length === 0) return { user: null };
+    if (permissions.length === 0) {
+      const token = session?.tokenSet?.accessToken;
+      console.warn(
+        `[payload auth0] denied: no write:cms_* permission in access token (${
+          token?.split(".").length === 3 ? "JWT" : "opaque or missing token; check AUTH0_AUDIENCE"
+        })`,
+      );
+      return { user: null };
+    }
 
     const existing = await payload.find({
       collection: "users",
