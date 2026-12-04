@@ -55,11 +55,11 @@ export function MobileHeader({ items, isLoggedIn }: MobileHeaderProps) {
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center">
           <Image
-            src="/Logo_US_DEF_mettekst.svg"
+            src="/us-logo-white.svg"
             alt={siteName}
-            width={54}
-            height={66}
-            className="h-14 w-auto invert"
+            width={50}
+            height={70}
+            className="h-14 w-auto"
             priority
           />
         </Link>

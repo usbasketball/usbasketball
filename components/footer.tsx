@@ -67,11 +67,11 @@ export async function Footer() {
         <div className="md:col-span-2">
           <div className="flex items-center">
             <Image
-              src="/Logo_US_DEF_mettekst.svg"
+              src="/us-logo-white.svg"
               alt={siteName}
-              width={65}
+              width={56}
               height={80}
-              className="h-16 w-auto invert"
+              className="h-16 w-auto"
             />
           </div>
           <p className="mt-4 max-w-sm text-sm text-white/70">

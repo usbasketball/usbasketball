@@ -84,11 +84,11 @@ export function LeftNav({ items, isLoggedIn }: LeftNavProps) {
               aria-label={t("home")}
             >
               <Image
-                src="/Logo_US_DEF_mettekst.svg"
+                src="/us-logo-white.svg"
                 alt={siteName}
-                width={34}
+                width={30}
                 height={42}
-                className="h-10 w-auto invert"
+                className="h-10 w-auto"
                 priority
               />
             </Link>
@@ -156,11 +156,11 @@ export function LeftNav({ items, isLoggedIn }: LeftNavProps) {
           <div className="flex flex-1 items-start justify-center pt-10">
             <Link href="/" className="flex items-center" aria-label={t("home")}>
               <Image
-                src="/Logo_US_DEF_mettekst.svg"
+                src="/us-logo-white.svg"
                 alt={siteName}
-                width={34}
+                width={30}
                 height={42}
-                className="h-10 w-auto invert"
+                className="h-10 w-auto"
                 priority
               />
             </Link>

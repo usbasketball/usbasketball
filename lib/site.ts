@@ -47,7 +47,7 @@ export function organizationJsonLd(locale: string): JsonLdObject {
     email: siteConfig.email,
     foundingDate: String(siteConfig.foundedYear),
     sport: "Basketball",
-    logo: `${siteConfig.url}/Logo_US_DEF_mettekst.svg`,
+    logo: `${siteConfig.url}/us-logo-black.png`,
     sameAs: [siteConfig.social.instagram, siteConfig.social.facebook],
     location: {
       "@type": "Place",

@@ -21,7 +21,15 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 export default buildConfig({
   admin: {
     user: Users.slug,
+    meta: {
+      titleSuffix: " – US Basketball",
+      icons: [{ url: "/us-mark-black.png" }],
+    },
     components: {
+      graphics: {
+        Logo: "/payload/components/AdminLogo",
+        Icon: "/payload/components/AdminIcon",
+      },
       afterLogin: ["/payload/components/AuthLoginLink"],
       logout: { Button: "/payload/components/LogoutButton" },
     },
