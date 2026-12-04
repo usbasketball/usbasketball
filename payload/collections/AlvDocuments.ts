@@ -7,7 +7,7 @@ import { revalidateTags } from "../revalidate";
 export const AlvDocuments: CollectionConfig = {
   slug: "alv-documents",
   labels: { singular: "ALV documents", plural: "ALV documents" },
-  admin: { useAsTitle: "year", hidden: hiddenUnlessCan(CMS_PERMISSIONS.alv) },
+  admin: { useAsTitle: "year", hidden: hiddenUnlessCan(CMS_PERMISSIONS.alv), group: "Private" },
   access: {
     read: requirePermission(CMS_PERMISSIONS.alv),
     ...writeAccess(CMS_PERMISSIONS.alv),

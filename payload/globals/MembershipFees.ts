@@ -7,7 +7,7 @@ import { revalidateTags } from "../revalidate";
 export const MembershipFees: GlobalConfig = {
   slug: "membership-fees",
   label: "Membership fees",
-  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.fees) },
+  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.fees), group: "Public" },
   access: {
     read: requirePermission(CMS_PERMISSIONS.fees),
     update: writeAccess(CMS_PERMISSIONS.fees).update,

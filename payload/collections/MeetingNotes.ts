@@ -6,7 +6,7 @@ import { revalidateTags } from "../revalidate";
 
 export const MeetingNotes: CollectionConfig = {
   slug: "meeting-notes",
-  admin: { useAsTitle: "title", hidden: hiddenUnlessCan(CMS_PERMISSIONS.alv) },
+  admin: { useAsTitle: "title", hidden: hiddenUnlessCan(CMS_PERMISSIONS.alv), group: "Private" },
   access: {
     read: requirePermission(CMS_PERMISSIONS.alv),
     ...writeAccess(CMS_PERMISSIONS.alv),

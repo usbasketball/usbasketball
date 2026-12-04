@@ -31,7 +31,7 @@ const localeGroup = (name: "en" | "nl", label: string): Field => ({
 export const RecruitmentNotice: GlobalConfig = {
   slug: "recruitment-notice",
   label: "Recruitment notice",
-  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.recruitment) },
+  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.recruitment), group: "Public" },
   access: {
     read: requirePermission(CMS_PERMISSIONS.recruitment),
     update: ({ req }) => hasPermission(req.user, CMS_PERMISSIONS.recruitment),
