@@ -1,14 +1,15 @@
 import type { GlobalConfig } from "payload";
 import { TASKS_PDF_TAG } from "@/lib/cms-tags";
-import { writeAccess } from "../access";
+import { hiddenUnlessCan, requirePermission, writeAccess } from "../access";
 import { CMS_PERMISSIONS } from "../permissions";
 import { revalidateTags } from "../revalidate";
 
 export const TasksPdf: GlobalConfig = {
   slug: "tasks-pdf",
-  label: "Task roster PDF",
+  label: "Task schedule PDF",
+  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.tasks) },
   access: {
-    read: ({ req }) => Boolean(req.user),
+    read: requirePermission(CMS_PERMISSIONS.tasks),
     update: writeAccess(CMS_PERMISSIONS.tasks).update,
   },
   hooks: {

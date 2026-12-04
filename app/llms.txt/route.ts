@@ -1,6 +1,8 @@
+import { getMembershipFees } from "@/lib/membership-fees";
 import { siteConfig } from "@/lib/site";
 
-export function GET() {
+export async function GET() {
+  const fees = await getMembershipFees();
   const body = [
     `# ${siteConfig.name}`,
     "",
@@ -24,12 +26,18 @@ export function GET() {
     "- Open to adults (18+) of all levels, from beginners to experienced players.",
     "- You can join two training sessions for free before you decide to become a member.",
     "- Fill in the interest form on the website; the committee will invite you to a trial training and match you to a suitable team.",
-    "- Membership fees per season:",
-    "  - Competition player: EUR 350 (trains 2x per week), EUR 320 (1.5x per week), EUR 285 (1x per week)",
-    "  - Recreational member: EUR 180",
-    "  - Students get 10% discount on their membership fee.",
+    ...(fees
+      ? [
+          "- Membership fees per season:",
+          `  - Competition player: ${fees.competition
+            .map((f) => `EUR ${f.amount} (trains ${f.trainsPerWeek}x per week)`)
+            .join(", ")}`,
+          `  - Recreational member: EUR ${fees.recreationalAmount}`,
+          `  - Students get ${fees.studentDiscountPercent}% discount on their membership fee.`,
+        ]
+      : []),
     "- Joining between 1 August and 31 December: full season fee. Joining between 1 January and 31 March: reduced season fee.",
-    "- To cancel your membership, email secretaris@usbasketball.nl; this is the only official way to cancel. Cancellation for the new season must be done before 1 May; cancelling after 1 May costs a one-off fee of EUR 50. No membership fees are refunded for mid-season cancellation after the season starts (1 September).",
+    `- To cancel your membership, email secretaris@usbasketball.nl; this is the only official way to cancel. Cancellation for the new season must be done before 1 May; cancelling after 1 May costs a one-off fee${fees ? ` of EUR ${fees.cancellationFee}` : ""}. No membership fees are refunded for mid-season cancellation after the season starts (1 September).`,
     "",
     "## Pages",
     `- Home: ${siteConfig.url}/en and ${siteConfig.url}/nl`,

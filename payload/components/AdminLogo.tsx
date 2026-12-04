@@ -7,7 +7,7 @@ export default function AdminLogo() {
       <img
         className="us-admin-logo"
         src="/us-logo-black.svg"
-        alt="US Basketball"
+        alt="U.S. Basketball"
         style={{ width: "100%", maxWidth: 220, height: "auto" }}
       />
     </>

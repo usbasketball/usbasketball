@@ -5,6 +5,7 @@ export const CMS_PERMISSIONS = {
   alv: "write:cms_alv",
   tasks: "write:cms_tasks",
   recruitment: "write:cms_recruitment",
+  fees: "write:cms_fees",
 } as const;
 
 export type CmsPermission = (typeof CMS_PERMISSIONS)[keyof typeof CMS_PERMISSIONS];

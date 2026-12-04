@@ -13,6 +13,7 @@ import { MeetingNotes } from "./payload/collections/MeetingNotes";
 import { Media } from "./payload/collections/Media";
 import { Users } from "./payload/collections/Users";
 import { migrations } from "./payload/migrations";
+import { MembershipFees } from "./payload/globals/MembershipFees";
 import { RecruitmentNotice } from "./payload/globals/RecruitmentNotice";
 import { TasksPdf } from "./payload/globals/TasksPdf";
 import { TrainingSchedule } from "./payload/globals/TrainingSchedule";
@@ -23,7 +24,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: {
-      titleSuffix: " – US Basketball",
+      titleSuffix: " – U.S. Basketball",
       icons: [{ url: "/us-mark-black.png" }],
     },
     components: {
@@ -36,7 +37,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, AlvDocuments, MeetingNotes],
-  globals: [TrainingSchedule, TasksPdf, RecruitmentNotice],
+  globals: [TrainingSchedule, TasksPdf, MembershipFees, RecruitmentNotice],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures,

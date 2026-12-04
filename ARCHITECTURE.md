@@ -36,7 +36,7 @@ flowchart LR
 | Service | Used for | Code |
 |---|---|---|
 | Auth0 | Login (Universal Login), session cookies | `lib/auth.ts`, `proxy.ts` |
-| Payload CMS | Training schedule, ALV documents and notes, task roster PDF, recruitment notice (signup page + confirmation email); admin at `/admin` | `payload.config.ts`, `payload/`, `lib/payload.ts` and the four fetchers |
+| Payload CMS | Training schedule, ALV documents and notes, task schedule PDF, membership fees, recruitment notice (signup page + confirmation email); admin at `/admin` | `payload.config.ts`, `payload/`, `lib/payload.ts` and the four fetchers |
 | PostgreSQL | Interest form submissions | `lib/prisma.ts`, `prisma/contract.prisma` |
 | Resend | Interest form emails | `lib/email.ts` |
 | Cloudflare Turnstile | Bot protection on the interest form | `components/turnstile.tsx`, `lib/actions/interest.ts` |

@@ -6,7 +6,7 @@ export const Users: CollectionConfig = {
   // Prisma already owns a `users` table; Payload's `schemaName` is
   // experimental and breaks on same-named tables in another schema.
   dbName: "cms_users",
-  admin: { useAsTitle: "email" },
+  admin: { useAsTitle: "email", hidden: true },
   // Users are created by the Auth0 strategy (overrideAccess); nobody edits them in the admin.
   access: {
     read: ({ req }) => Boolean(req.user),

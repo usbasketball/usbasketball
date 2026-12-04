@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { getMembershipFees } from "@/lib/membership-fees";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 
@@ -26,11 +27,11 @@ export default async function MembershipPage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Membership" });
 
-  const matchFees = Object.values(
-    t.raw("fees.matchRows") as Record<string, { label: string; amount: string }>
-  );
-  const matchRows = Object.values(
-    t.raw("leave.matchRows") as Record<string, string>
+  const fees = await getMembershipFees();
+  // "none" makes the messages drop the amount when the CMS has no fees.
+  const cancellationFee = fees?.cancellationFee ?? "none";
+  const matchRows = (["r1", "r2"] as const).map((row) =>
+    t(`leave.matchRows.${row}`, { fee: cancellationFee })
   );
   const recRows = Object.values(
     t.raw("leave.recRows") as Record<string, string>
@@ -61,6 +62,7 @@ export default async function MembershipPage({ params }: Props) {
         </div>
       </section>
 
+      {fees && (
       <section className="mt-12">
         <h2 className="font-display text-2xl uppercase tracking-wide text-ink">
           {t("fees.title")}
@@ -74,15 +76,17 @@ export default async function MembershipPage({ params }: Props) {
           {t("fees.matchIntro")}
         </p>
         <ul className="mt-3">
-          {matchFees.map((fee) => (
+          {fees.competition.map((fee) => (
             <li
-              key={fee.label}
+              key={fee.trainsPerWeek}
               className="flex items-baseline justify-between gap-4 py-1.5"
             >
-              <span className="text-ink">{fee.label}</span>
+              <span className="text-ink">
+                {t("fees.matchRow", { count: fee.trainsPerWeek })}
+              </span>
               <span>
                 <span className="font-display text-xl uppercase text-ink">
-                  {fee.amount}
+                  {t("fees.amount", { amount: fee.amount })}
                 </span>{" "}
                 <span className="text-sm text-ink-muted">{t("fees.per")}</span>
               </span>
@@ -98,19 +102,20 @@ export default async function MembershipPage({ params }: Props) {
             <span className="text-ink">{t("fees.recIntro")}</span>
             <span>
               <span className="font-display text-xl uppercase text-ink">
-                {t("fees.recAmount")}
+                {t("fees.amount", { amount: fees.recreationalAmount })}
               </span>{" "}
               <span className="text-sm text-ink-muted">{t("fees.per")}</span>
             </span>
           </li>
         </ul>
 
-        <p className="mt-6 font-medium text-ink">{t("fees.studentNote")}</p>
+        <p className="mt-6 font-medium text-ink">{t("fees.studentNote", { percent: fees.studentDiscountPercent })}</p>
         <div className="mt-2 space-y-1 text-sm leading-relaxed text-ink-muted">
           <p>{t("fees.timing.full")}</p>
           <p>{t("fees.timing.reduced")}</p>
         </div>
       </section>
+      )}
 
       <section className="mt-12">
         <h2 className="font-display text-2xl uppercase tracking-wide text-ink">
@@ -149,7 +154,7 @@ export default async function MembershipPage({ params }: Props) {
               ),
             })}
           </p>
-          <p>{t("leave.p2")}</p>
+          <p>{t("leave.p2", { fee: cancellationFee })}</p>
         </div>
 
         <h3 className="mt-8 font-display text-xl uppercase tracking-wide text-ink">

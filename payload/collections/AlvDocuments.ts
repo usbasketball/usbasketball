@@ -1,15 +1,15 @@
 import type { CollectionConfig } from "payload";
 import { ALV_DOCUMENTS_TAG } from "@/lib/cms-tags";
-import { writeAccess } from "../access";
+import { hiddenUnlessCan, requirePermission, writeAccess } from "../access";
 import { CMS_PERMISSIONS } from "../permissions";
 import { revalidateTags } from "../revalidate";
 
 export const AlvDocuments: CollectionConfig = {
   slug: "alv-documents",
   labels: { singular: "ALV documents", plural: "ALV documents" },
-  admin: { useAsTitle: "year" },
+  admin: { useAsTitle: "year", hidden: hiddenUnlessCan(CMS_PERMISSIONS.alv) },
   access: {
-    read: ({ req }) => Boolean(req.user),
+    read: requirePermission(CMS_PERMISSIONS.alv),
     ...writeAccess(CMS_PERMISSIONS.alv),
   },
   hooks: {

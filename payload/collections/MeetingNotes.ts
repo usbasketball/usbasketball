@@ -1,14 +1,14 @@
 import type { CollectionConfig } from "payload";
 import { ALV_NOTES_TAG } from "@/lib/cms-tags";
-import { writeAccess } from "../access";
+import { hiddenUnlessCan, requirePermission, writeAccess } from "../access";
 import { CMS_PERMISSIONS } from "../permissions";
 import { revalidateTags } from "../revalidate";
 
 export const MeetingNotes: CollectionConfig = {
   slug: "meeting-notes",
-  admin: { useAsTitle: "title" },
+  admin: { useAsTitle: "title", hidden: hiddenUnlessCan(CMS_PERMISSIONS.alv) },
   access: {
-    read: ({ req }) => Boolean(req.user),
+    read: requirePermission(CMS_PERMISSIONS.alv),
     ...writeAccess(CMS_PERMISSIONS.alv),
   },
   hooks: {
