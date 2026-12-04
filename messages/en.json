@@ -135,28 +135,15 @@
       "per": "per season",
       "matchTitle": "Competition member",
       "matchIntro": "Play matches for US. Your contribution depends on how many times your team trains per week.",
-      "matchRows": {
-        "two": {
-          "label": "Trains 2x per week",
-          "amount": "€350,-"
-        },
-        "onehalf": {
-          "label": "Trains 1.5x per week",
-          "amount": "€320,-"
-        },
-        "one": {
-          "label": "Trains 1x per week",
-          "amount": "€285,-"
-        }
-      },
       "recTitle": "Recreational member",
       "recIntro": "Training only, without playing matches.",
-      "recAmount": "€180,-",
-      "studentNote": "Students get 10% discount on their membership fee at US.",
+      "studentNote": "Students get {percent, number}% discount on their membership fee at US.",
       "timing": {
         "full": "Joining between 1 August and 31 December: full season membership fee.",
         "reduced": "Joining between 1 January and 31 March: reduced season membership fee."
-      }
+      },
+      "matchRow": "Trains {count, number}x per week",
+      "amount": "€{amount, number},-"
     },
     "merch": {
       "title": "Kits and merchandise",
@@ -165,11 +152,11 @@
     "leave": {
       "title": "Leave US",
       "p1": "Want to leave U.S.? Send an email to <email>secretaris@usbasketball.nl</email> with your cancellation. This is the only way to officially cancel! If you don't deregister, you will keep paying your membership fee (even if you've told your coach and team).",
-      "p2": "Cancellation of your membership for the new season must be done before 1 May. There is no refund of membership fees in case of mid-season cancellation after the start of the season (1 September). If you cancel after 1 May, a one-off fee of €50 applies, see below.",
+      "p2": "Cancellation of your membership for the new season must be done before 1 May. There is no refund of membership fees in case of mid-season cancellation after the start of the season (1 September). If you cancel after 1 May, a one-off fee{fee, select, none {} other { of €{fee, number}}} applies, see below.",
       "matchTitle": "Competition member",
       "matchRows": {
         "r1": "Period 1 September - 30 April: full year membership fee for the current season is due",
-        "r2": "Period 1 May - 31 August: €50,- penalty"
+        "r2": "Period 1 May - 31 August: {fee, select, none {penalty} other {€{fee, number},- penalty}}"
       },
       "recTitle": "Recreational (training member)",
       "recRows": {
@@ -439,11 +426,12 @@
       },
       "fees": {
         "question": "What are the membership fees?",
-        "answer": "Competition members pay €350 (trains 2× per week), €320 (1.5× per week) or €285 (1× per week) per season. Recreational members who train without playing matches pay €180 per season."
+        "answer": "Competition members pay {competition} per season. Recreational members who train without playing matches pay €{recreational, number} per season.",
+        "row": "€{amount, number} (trains {count, number}× per week)"
       },
       "student": {
         "question": "Is there a student discount?",
-        "answer": "Yes. Students receive a 10% discount on their membership fee."
+        "answer": "Yes. Students receive a {percent, number}% discount on their membership fee."
       },
       "training": {
         "question": "When and where do teams train?",
@@ -455,7 +443,7 @@
       },
       "cancel": {
         "question": "How do I cancel my membership?",
-        "answer": "Send an email to secretaris@usbasketball.nl — this is the only official way to cancel. Cancellation for the new season must be done before 1 May. Cancelling after 1 May costs a one-off fee of €50. No membership fees are refunded for mid-season cancellation after the season starts on 1 September."
+        "answer": "Send an email to secretaris@usbasketball.nl — this is the only official way to cancel. Cancellation for the new season must be done before 1 May. Cancelling after 1 May costs a one-off fee{fee, select, none {} other { of €{fee, number}}}. No membership fees are refunded for mid-season cancellation after the season starts on 1 September."
       }
     }
   },

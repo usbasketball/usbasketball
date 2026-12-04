@@ -4,7 +4,7 @@ export default function AdminIcon() {
     <img
       className="us-admin-logo"
       src="/us-mark-black.svg"
-      alt="US Basketball"
+      alt="U.S. Basketball"
       style={{ width: 28, height: "auto" }}
     />
   );

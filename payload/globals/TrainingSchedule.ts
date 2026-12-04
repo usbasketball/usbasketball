@@ -1,13 +1,14 @@
 import type { GlobalConfig } from "payload";
 import { TRAINING_SCHEDULE_TAG } from "@/lib/cms-tags";
-import { writeAccess } from "../access";
+import { hiddenUnlessCan, requirePermission, writeAccess } from "../access";
 import { CMS_PERMISSIONS } from "../permissions";
 import { revalidateTags } from "../revalidate";
 
 export const TrainingSchedule: GlobalConfig = {
   slug: "training-schedule",
+  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.schedule) },
   access: {
-    read: ({ req }) => Boolean(req.user),
+    read: requirePermission(CMS_PERMISSIONS.schedule),
     update: writeAccess(CMS_PERMISSIONS.schedule).update,
   },
   hooks: {

@@ -22,3 +22,12 @@ export const writeAccess = (...permissions: CmsPermission[]) => {
   const allowed = requirePermission(...permissions);
   return { create: allowed, update: allowed, delete: allowed };
 };
+
+/**
+ * `admin.hidden` helper: hides a resource from users who cannot edit it, so
+ * editors only see what is relevant to them.
+ */
+export const hiddenUnlessCan =
+  (...permissions: CmsPermission[]) =>
+  ({ user }: { user?: unknown }): boolean =>
+    !permissions.some((p) => hasPermission(user, p));

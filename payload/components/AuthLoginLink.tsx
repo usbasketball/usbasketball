@@ -4,7 +4,7 @@ export default function AuthLoginLink() {
       <h1 style={{ margin: 0 }}>U.S. Basketball Admin</h1>
       <p style={{ margin: "0.75rem 0 1.5rem" }}>
         Sign in to edit the website content, such as the training schedule, ALV
-        documents and task roster.
+        documents and task schedule.
       </p>
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Auth0 route handled by auth0.middleware(), intentionally a plain <a> */}
       <a

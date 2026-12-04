@@ -135,28 +135,15 @@
       "per": "per seizoen",
       "matchTitle": "Wedstrijdlid",
       "matchIntro": "Speel wedstrijden voor US. Je contributie hangt af van het aantal keer dat jouw team per week traint.",
-      "matchRows": {
-        "two": {
-          "label": "2x per week trainen",
-          "amount": "€350,-"
-        },
-        "onehalf": {
-          "label": "1,5x per week trainen",
-          "amount": "€320,-"
-        },
-        "one": {
-          "label": "1x per week trainen",
-          "amount": "€285,-"
-        }
-      },
       "recTitle": "Recreant (trainend lid)",
       "recIntro": "Alleen trainen, geen wedstrijden spelen.",
-      "recAmount": "€180,-",
-      "studentNote": "Studenten krijgen 10% korting op hun contributie bij US.",
+      "studentNote": "Studenten krijgen {percent, number}% korting op hun contributie bij US.",
       "timing": {
         "full": "Aanmelden tussen 1 augustus en 31 december: volledig seizoen contributie.",
         "reduced": "Aanmelden tussen 1 januari en 31 maart: gereduceerd tarief seizoen contributie."
-      }
+      },
+      "matchRow": "{count, number}x per week trainen",
+      "amount": "€{amount, number},-"
     },
     "merch": {
       "title": "Tenues en merchandise",
@@ -165,11 +152,11 @@
     "leave": {
       "title": "Leave US",
       "p1": "Wil je U.S. verlaten, stuur dan een mail naar <email>secretaris@usbasketball.nl</email> met je opzegging. Dit is de enige manier om officieel op te zeggen! Meld je je niet af, dan blijf je contributie betalen (ook al heb je het tegen je coach en team gezegd).",
-      "p2": "Opzegging van lidmaatschap voor het nieuwe seizoen dient te geschieden vóór 1 mei. Er wordt geen contributie terugbetaald bij tussentijdse opzegging na de start van het seizoen (1 september). Kosten indien opzegging na 1 mei bedragen eenmalig €50, zie hieronder.",
+      "p2": "Opzegging van lidmaatschap voor het nieuwe seizoen dient te geschieden vóór 1 mei. Er wordt geen contributie terugbetaald bij tussentijdse opzegging na de start van het seizoen (1 september). Kosten indien opzegging na 1 mei bedragen eenmalig{fee, select, none {} other { €{fee, number}}}, zie hieronder.",
       "matchTitle": "Wedstrijdlid",
       "matchRows": {
         "r1": "Periode 1 september - 30 april: jaarcontributie voor het lopende seizoen verschuldigd",
-        "r2": "Periode 1 mei - 31 augustus: €50,- boete"
+        "r2": "Periode 1 mei - 31 augustus: {fee, select, none {boete} other {€{fee, number},- boete}}"
       },
       "recTitle": "Recreant (trainend lid)",
       "recRows": {
@@ -425,11 +412,12 @@
       },
       "fees": {
         "question": "Wat kost het lidmaatschap?",
-        "answer": "Competitieleden betalen €350 (2× per week trainen), €320 (1,5× per week) of €285 (1× per week) per seizoen. Recreanten die alleen trainen en geen wedstrijden spelen betalen €180 per seizoen."
+        "answer": "Competitieleden betalen {competition} per seizoen. Recreanten die alleen trainen en geen wedstrijden spelen betalen €{recreational, number} per seizoen.",
+        "row": "€{amount, number} ({count, number}× per week trainen)"
       },
       "student": {
         "question": "Is er studentenkorting?",
-        "answer": "Ja. Studenten krijgen 10% korting op hun contributie."
+        "answer": "Ja. Studenten krijgen {percent, number}% korting op hun contributie."
       },
       "training": {
         "question": "Wanneer en waar trainen de teams?",
@@ -441,7 +429,7 @@
       },
       "cancel": {
         "question": "Hoe zeg ik mijn lidmaatschap op?",
-        "answer": "Stuur een e-mail naar secretaris@usbasketball.nl — dit is de enige officiële manier om op te zeggen. Opzegging voor het nieuwe seizoen moet vóór 1 mei. Opzeggen na 1 mei kost een eenmalige fee van €50. Contributie wordt niet terugbetaald bij opzegging halverwege het seizoen na de start op 1 september."
+        "answer": "Stuur een e-mail naar secretaris@usbasketball.nl — dit is de enige officiële manier om op te zeggen. Opzegging voor het nieuwe seizoen moet vóór 1 mei. Opzeggen na 1 mei kost een eenmalige fee{fee, select, none {} other { van €{fee, number}}}. Contributie wordt niet terugbetaald bij opzegging halverwege het seizoen na de start op 1 september."
       }
     }
   },

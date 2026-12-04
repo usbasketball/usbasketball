@@ -1,6 +1,6 @@
 import type { Field, GlobalConfig } from "payload";
 import { RECRUITMENT_NOTICE_TAG } from "@/lib/cms-tags";
-import { hasPermission } from "../access";
+import { hiddenUnlessCan, hasPermission, requirePermission } from "../access";
 import { CMS_PERMISSIONS } from "../permissions";
 import { revalidateTags } from "../revalidate";
 
@@ -31,8 +31,9 @@ const localeGroup = (name: "en" | "nl", label: string): Field => ({
 export const RecruitmentNotice: GlobalConfig = {
   slug: "recruitment-notice",
   label: "Recruitment notice",
+  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.recruitment) },
   access: {
-    read: ({ req }) => Boolean(req.user),
+    read: requirePermission(CMS_PERMISSIONS.recruitment),
     update: ({ req }) => hasPermission(req.user, CMS_PERMISSIONS.recruitment),
   },
   hooks: {

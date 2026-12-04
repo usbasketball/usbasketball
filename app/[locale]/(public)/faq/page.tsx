@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/json-ld";
 import { Link } from "@/i18n/navigation";
+import { getMembershipFees } from "@/lib/membership-fees";
 import { pageMetadata } from "@/lib/seo";
 import { faqJsonLd, type FaqItem } from "@/lib/site";
 
@@ -36,9 +37,24 @@ export default async function FaqPage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "FAQ" });
 
-  const items: FaqItem[] = FAQ_ITEMS.map((key) => ({
+  const fees = await getMembershipFees();
+  const values = {
+    fee: fees?.cancellationFee ?? "none",
+    percent: fees?.studentDiscountPercent ?? 0,
+    recreational: fees?.recreationalAmount ?? 0,
+    competition: new Intl.ListFormat(locale, { type: "disjunction" }).format(
+      (fees?.competition ?? []).map((f) =>
+        t("items.fees.row", { amount: f.amount, count: f.trainsPerWeek })
+      )
+    ),
+  };
+
+  // Without fees from the CMS, leave out the answers that are only about prices.
+  const items: FaqItem[] = FAQ_ITEMS.filter(
+    (key) => fees || (key !== "fees" && key !== "student")
+  ).map((key) => ({
     question: t(`items.${key}.question`),
-    answer: t(`items.${key}.answer`),
+    answer: t(`items.${key}.answer`, values),
   }));
 
   return (

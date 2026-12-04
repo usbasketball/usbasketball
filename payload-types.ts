@@ -94,11 +94,13 @@ export interface Config {
   globals: {
     'training-schedule': TrainingSchedule;
     'tasks-pdf': TasksPdf;
+    'membership-fees': MembershipFee;
     'recruitment-notice': RecruitmentNotice;
   };
   globalsSelect: {
     'training-schedule': TrainingScheduleSelect<false> | TrainingScheduleSelect<true>;
     'tasks-pdf': TasksPdfSelect<false> | TasksPdfSelect<true>;
+    'membership-fees': MembershipFeesSelect<false> | MembershipFeesSelect<true>;
     'recruitment-notice': RecruitmentNoticeSelect<false> | RecruitmentNoticeSelect<true>;
   };
   locale: null;
@@ -463,6 +465,28 @@ export interface TasksPdf {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membership-fees".
+ */
+export interface MembershipFee {
+  id: number;
+  competition?:
+    | {
+        /**
+         * E.g. 2, 1.5 or 1
+         */
+        trainsPerWeek: number;
+        amount: number;
+        id?: string | null;
+      }[]
+    | null;
+  recreationalAmount: number;
+  studentDiscountPercent: number;
+  cancellationFee: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "recruitment-notice".
  */
 export interface RecruitmentNotice {
@@ -530,6 +554,25 @@ export interface TrainingScheduleSelect<T extends boolean = true> {
  */
 export interface TasksPdfSelect<T extends boolean = true> {
   file?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membership-fees_select".
+ */
+export interface MembershipFeesSelect<T extends boolean = true> {
+  competition?:
+    | T
+    | {
+        trainsPerWeek?: T;
+        amount?: T;
+        id?: T;
+      };
+  recreationalAmount?: T;
+  studentDiscountPercent?: T;
+  cancellationFee?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
