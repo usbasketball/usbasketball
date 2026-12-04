@@ -6,7 +6,7 @@ import { revalidateTags } from "../revalidate";
 
 export const TrainingSchedule: GlobalConfig = {
   slug: "training-schedule",
-  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.schedule) },
+  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.schedule), group: "Public" },
   access: {
     read: requirePermission(CMS_PERMISSIONS.schedule),
     update: writeAccess(CMS_PERMISSIONS.schedule).update,

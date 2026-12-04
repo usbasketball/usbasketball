@@ -7,7 +7,7 @@ import { revalidateTags } from "../revalidate";
 export const TasksPdf: GlobalConfig = {
   slug: "tasks-pdf",
   label: "Task schedule PDF",
-  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.tasks) },
+  admin: { hidden: hiddenUnlessCan(CMS_PERMISSIONS.tasks), group: "Private" },
   access: {
     read: requirePermission(CMS_PERMISSIONS.tasks),
     update: writeAccess(CMS_PERMISSIONS.tasks).update,
