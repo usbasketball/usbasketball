@@ -29,6 +29,7 @@ export default async function PrivacyPage({ params }: Props) {
     "rights",
     "retention",
     "cookies",
+    "videos",
   ] as const;
 
   return (

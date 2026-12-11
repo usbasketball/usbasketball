@@ -198,6 +198,10 @@
       "cookies": {
         "title": "Cookies en analytics",
         "p": "Deze website maakt gebruik van cookies. Analytische cookies (Umami) worden alleen geplaatst nadat je toestemming geeft via de cookiebanner. Je kunt je toestemming op elk moment intrekken."
+      },
+      "videos": {
+        "title": "Ingesloten video's",
+        "p": "De uitlegvideo's op de leerpagina worden gehost door YouTube en Vimeo. Ze worden pas geladen nadat je op afspelen klikt. Dan ontvangt de aanbieder je IP-adres en kan die zien dat je deze pagina bezoekt. Bij Vimeo-video's vragen we Vimeo je niet te volgen (geen trackingcookies)."
       }
     }
   },
@@ -212,7 +216,7 @@
     "close": "Sluiten"
   },
   "VideoEmbed": {
-    "notice": "Deze video wordt gehost door {provider}. Als je hem laadt, wordt je IP-adres met hen gedeeld.",
+    "notice": "Deze video wordt gehost door {provider}. Als je hem afspeelt, kunnen zij zien dat je deze pagina bezoekt.",
     "load": "Video laden: {title}"
   },
   "Signup": {
@@ -296,6 +300,7 @@
   },
   "Tasks": {
     "title": "Takenschema",
+    "intro": "Spelers met een taak moeten 15 minuten voor aanvang van de wedstrijd aanwezig zijn. Even opfrissen wat een taak inhoudt? Je vindt de uitleg van elke taak op de <link>leerpagina</link>.",
     "empty": "Er is nog geen takenschema beschikbaar.",
     "download": "PDF downloaden",
     "pdfTitle": "Takenschema PDF"
