@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { auth0, authEnabled } from "@/lib/auth";
 import { pageMetadata } from "@/lib/seo";
 import { getTasksPdf } from "@/lib/tasks-pdf";
@@ -38,6 +38,16 @@ export default async function TasksPage({ params }: Props) {
       <h1 className="font-display text-4xl uppercase tracking-wide text-ink sm:text-5xl">
         {t("title")}
       </h1>
+
+      <p className="mt-4 text-ink-muted">
+        {t.rich("intro", {
+          link: (chunks) => (
+            <Link href="/learning" className="underline hover:text-ink">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
 
       {!pdf ? (
         <p className="mt-12 border border-line bg-paper p-8 text-center text-ink-muted">

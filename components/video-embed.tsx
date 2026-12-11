@@ -22,6 +22,8 @@ export function VideoEmbed({
   const playSrc = () => {
     const url = new URL(src);
     url.searchParams.set("autoplay", "1");
+    // Vimeo: no tracking cookies/session stats
+    if (url.hostname.endsWith("vimeo.com")) url.searchParams.set("dnt", "1");
     return url.toString();
   };
 

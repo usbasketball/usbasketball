@@ -198,6 +198,10 @@
       "cookies": {
         "title": "Cookies and analytics",
         "p": "This website uses cookies. Analytical cookies (Umami) are only placed after you give consent via the cookie banner. You can withdraw your consent at any time."
+      },
+      "videos": {
+        "title": "Embedded videos",
+        "p": "The explainer videos on the learning page are hosted by YouTube and Vimeo. They are only loaded after you click to play them. When you do, the provider receives your IP address and can see that you visited this page. For Vimeo videos we ask Vimeo not to track you (no tracking cookies)."
       }
     }
   },
@@ -212,7 +216,7 @@
     "close": "Close"
   },
   "VideoEmbed": {
-    "notice": "This video is hosted by {provider}. Loading it shares your IP address with them.",
+    "notice": "This video is hosted by {provider}. Playing it lets them see that you visited this page.",
     "load": "Load video: {title}"
   },
   "Signup": {
@@ -296,6 +300,7 @@
   },
   "Tasks": {
     "title": "Task schedule",
+    "intro": "Players assigned a duty must be present 15 minutes before the start of the match. Need a refresher on what a task involves? Find the explanation of each task on the <link>learning page</link>.",
     "empty": "No task schedule is available yet.",
     "download": "Download PDF",
     "pdfTitle": "Task schedule PDF"
