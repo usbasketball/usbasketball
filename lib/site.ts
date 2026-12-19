@@ -75,35 +75,6 @@ export function websiteJsonLd(locale: string): JsonLdObject {
   };
 }
 
-export function scheduleJsonLd(locale: string): JsonLdObject {
-  const clubName = getSiteName(locale);
-  return {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name:
-      locale === "nl"
-        ? `${clubName} woensdagtrainingen`
-        : `${clubName} Wednesday trainings`,
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    eventStatus: "https://schema.org/EventScheduled",
-    organizer: { "@id": `${siteConfig.url}/#organization` },
-    location: {
-      "@type": "Place",
-      name: "Amstelcampushal",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: siteConfig.city,
-        addressCountry: siteConfig.country,
-      },
-    },
-    schedule: {
-      "@type": "Schedule",
-      byDay: "http://schema.org/Wednesday",
-      repeatFrequency: "P1W",
-    },
-  };
-}
-
 export type FaqItem = {
   question: string;
   answer: string;

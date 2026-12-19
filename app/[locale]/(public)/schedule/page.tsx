@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { JsonLd } from "@/components/json-ld";
 import { ScheduleContent } from "@/components/schedule/schedule-content";
 import { pageMetadata } from "@/lib/seo";
 import { getTrainingSchedule } from "@/lib/schedule";
-import { scheduleJsonLd } from "@/lib/site";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -41,7 +39,6 @@ export default async function SchedulePage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-      <JsonLd data={scheduleJsonLd(locale)} />
       <h1 className="font-display text-4xl uppercase tracking-wide text-ink sm:text-5xl">
         {t("title")}
       </h1>
