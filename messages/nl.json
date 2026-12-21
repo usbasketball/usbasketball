@@ -317,6 +317,7 @@
     "timer": "Timer",
     "shotclock": "24s-klok",
     "caption": "Taakschema per wedstrijd",
+    "other": "Overig",
     "noTask": "geen taak",
     "refreshed": "FOYS-gegevens voor het laatst ververst op {when}."
   },

@@ -317,6 +317,7 @@
     "timer": "Timer",
     "shotclock": "24s Shotclock Op",
     "caption": "Match duty schedule",
+    "other": "Other",
     "noTask": "no task",
     "refreshed": "FOYS data last refreshed {when}."
   },

@@ -40,8 +40,17 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
 
   const { matches } = schedule;
   const spans = mergeSpans(matches);
-  const hall = new Map(
-    schedule.hall_slots.map((s) => [`${s.date}|${s.start_time}`, s.assignee]),
+  const hall = new Map<string, Assignee[]>();
+  for (const s of schedule.hall_slots) {
+    const k = `${s.date}|${s.start_time}`;
+    hall.set(k, [...(hall.get(k) ?? []), s.assignee]);
+  }
+  const rows = matches.map((m) => ({ m, ...tasksByColumn(m) }));
+  const showOther = rows.some((r) => r.other.length > 0);
+  const matchSlots = new Set(matches.map((m) => `${m.date}|${m.start_time}`));
+  // Hall duty on a day or time without a home match has no row of its own.
+  const orphans = schedule.hall_slots.filter(
+    (s) => !matchSlots.has(`${s.date}|${s.start_time}`),
   );
   const band = slotBands(spans);
   const empty = (
@@ -57,6 +66,7 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
     "field",
     "hallDuty",
     ...TASK_COLUMNS,
+    ...(showOther ? (["other"] as const) : []),
   ] as const;
 
   return (
@@ -64,13 +74,13 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
       <div className="max-h-[80vh] overflow-auto border border-line">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{t("caption")}</caption>
-          <thead className="sticky top-0 z-10 bg-paper">
+          <thead>
             <tr>
               {head.map((h) => (
                 <th
                   key={h}
                   scope="col"
-                  className="whitespace-nowrap px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted"
+                  className="sticky top-0 z-10 whitespace-nowrap bg-paper px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted"
                 >
                   {t(h)}
                 </th>
@@ -78,8 +88,7 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
             </tr>
           </thead>
           <tbody>
-            {matches.map((m, i) => {
-              const cols = tasksByColumn(m);
+            {rows.map(({ m, cols, other }, i) => {
               const newDay = spans.date[i] > 0;
               const hallDuty = hall.get(`${m.date}|${m.start_time}`);
               const tint = band[i] ? "bg-paper/60" : "bg-white";
@@ -119,7 +128,13 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
                       rowSpan={spans.slot[i]}
                       className="whitespace-nowrap px-3 py-2 align-top"
                     >
-                      {hallDuty ? <Who a={hallDuty} /> : empty}
+                      {hallDuty
+                        ? hallDuty.map((a, j) => (
+                            <div key={j}>
+                              <Who a={a} />
+                            </div>
+                          ))
+                        : empty}
                     </td>
                   )}
                   {TASK_COLUMNS.map((c) => (
@@ -127,12 +142,47 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
                       {cols[c] ? <Who a={cols[c]} /> : empty}
                     </td>
                   ))}
+                  {showOther && (
+                    <td className="whitespace-nowrap px-3 py-2">
+                      {other.length
+                        ? other.map((o, j) => (
+                            <div key={j}>
+                              <span className="text-ink-muted">
+                                {o.task_type}:{" "}
+                              </span>
+                              <Who a={o.assignee} />
+                            </div>
+                          ))
+                        : empty}
+                    </td>
+                  )}
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
+
+      {orphans.length > 0 && (
+        <section className="mt-8">
+          <h2 className="font-display text-2xl uppercase tracking-wide text-ink">
+            {t("hallDuty")}
+          </h2>
+          <ul className="mt-4 divide-y divide-line border border-line">
+            {orphans.map((s) => (
+              <li
+                key={`${s.date}-${s.start_time}-${s.assignee.short_name}`}
+                className="flex justify-between gap-4 p-3 text-sm"
+              >
+                <span className="text-ink-muted">
+                  {day(s.date)} · {s.start_time}
+                </span>
+                <Who a={s.assignee} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {schedule.fetched_at && (
         <p className="mt-4 text-xs text-ink-muted">

@@ -12,19 +12,21 @@ const match = (tasks: [string, string][]) => ({
 });
 
 describe("tasksByColumn", () => {
-  it("puts two club referees in Referee 1 and 2 and ignores unknown roles", () => {
-    const r = tasksByColumn(
+  it("puts two club referees in Referee 1 and 2 and keeps the rest in other", () => {
+    const { cols: r, other } = tasksByColumn(
       match([
         ["Scheidsrechter club", "Pien"],
         ["Scheidsrechter club", "Agnes"],
         ["Scorer", "Emma"],
         ["Tafelofficial", "X"],
+        ["Scheidsrechter club", "Third"],
       ]),
     );
     expect(r.referee1?.short_name).toBe("Pien");
     expect(r.referee2?.short_name).toBe("Agnes");
     expect(r.scorer?.short_name).toBe("Emma");
     expect(r.timer).toBeUndefined();
+    expect(other.map((t) => t.assignee.short_name)).toEqual(["X", "Third"]);
   });
 });
 

@@ -19,19 +19,25 @@ const COLUMN_OF: Record<string, TaskColumn | undefined> = {
   "Schotklok operator": "shotclock",
 };
 
-/** The club's two referees fill Referee 1 then Referee 2, in the order sent. */
+/**
+ * The club's two referees fill Referee 1 then Referee 2, in the order sent.
+ * Anything without a free column (other roles, a third referee) goes to `other`
+ * so no volunteer disappears from the table.
+ */
 export function tasksByColumn(m: Match) {
-  const out: Partial<Record<TaskColumn, Match["tasks"][number]["assignee"]>> =
+  const cols: Partial<Record<TaskColumn, Match["tasks"][number]["assignee"]>> =
     {};
+  const other: Match["tasks"] = [];
   for (const t of m.tasks) {
     let col = COLUMN_OF[t.task_type];
-    if (col === "referee1" && out.referee1) col = "referee2";
-    if (col && !out[col]) out[col] = t.assignee;
+    if (col === "referee1" && cols.referee1) col = "referee2";
+    if (col && !cols[col]) cols[col] = t.assignee;
+    else other.push(t);
   }
-  return out;
+  return { cols, other };
 }
 
-/** Row spans: `date` over a day, `slot` over matches starting at the same time. 0 = covered. */
+/** Row spans (the server sends matches sorted by date, then time; see public-task-schedule.md): `date` over a day, `slot` over matches starting at the same time. 0 = covered. */
 export function mergeSpans(matches: Pick<Match, "date" | "start_time">[]) {
   const date = new Array<number>(matches.length).fill(0);
   const slot = new Array<number>(matches.length).fill(0);
