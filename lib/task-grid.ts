@@ -25,13 +25,12 @@ const COLUMN_OF: Record<string, TaskColumn | undefined> = {
  * so no volunteer disappears from the table.
  */
 export function tasksByColumn(m: Match) {
-  const cols: Partial<Record<TaskColumn, Match["tasks"][number]["assignee"]>> =
-    {};
+  const cols: Partial<Record<TaskColumn, Match["tasks"][number]>> = {};
   const other: Match["tasks"] = [];
   for (const t of m.tasks) {
     let col = COLUMN_OF[t.task_type];
     if (col === "referee1" && cols.referee1) col = "referee2";
-    if (col && !cols[col]) cols[col] = t.assignee;
+    if (col && !cols[col]) cols[col] = t;
     else other.push(t);
   }
   return { cols, other };
@@ -75,4 +74,12 @@ export function slotBands(spans: ReturnType<typeof mergeSpans>): boolean[] {
     },
     { n: 0, out: [] },
   ).out;
+}
+
+/** True when the assignee is the logged-in member (`userRef` = their member_ref). */
+export function isMine(
+  assignee: { member_ref?: string | null },
+  userRef: string | null,
+): boolean {
+  return userRef !== null && assignee.member_ref === userRef;
 }

@@ -1,0 +1,29 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { TaskAssignment } from "./TaskAssignment";
+
+const render = (props: Parameters<typeof TaskAssignment>[0]) =>
+  renderToStaticMarkup(<TaskAssignment {...props} />);
+
+const sam = { short_name: "Sam", team: "Heren 2", member_ref: "abc" };
+
+describe("TaskAssignment", () => {
+  it("shows name and team", () => {
+    const html = render({ assignee: sam });
+    expect(html).toContain("Sam");
+    expect(html).toContain("Heren 2");
+  });
+
+  it("omits the team when there is none", () => {
+    const html = render({
+      assignee: { short_name: "Alex", team: null },
+    });
+    expect(html).not.toContain("·");
+  });
+
+  it("shows ×N only for a weight above 1", () => {
+    expect(render({ assignee: sam, weight: 2 })).toContain("×2");
+    expect(render({ assignee: sam, weight: 1 })).not.toContain("×");
+    expect(render({ assignee: sam })).not.toContain("×");
+  });
+});

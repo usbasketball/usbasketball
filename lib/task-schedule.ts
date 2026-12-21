@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 
@@ -6,7 +7,12 @@ export const TASK_SCHEDULE_TAG = "task-schedule";
 const assignee = z.object({
   short_name: z.string(),
   team: z.string().nullable(),
+  // HMAC of the member's email, see `memberRef`; not sent by older servers.
+  member_ref: z.string().nullable().optional(),
 });
+
+// Workload the duty counts (×2 for a double duty); not sent by older servers.
+const weight = z.number().optional();
 
 // Allow-list mirror of GET /public/v1/task-schedule (usbasketball/us).
 const schema = z.object({
@@ -22,15 +28,26 @@ const schema = z.object({
       field: z.string().nullable(),
       // NBB appoints the referees; not sent by older servers.
       federation_referees: z.boolean().optional(),
-      tasks: z.array(z.object({ task_type: z.string(), assignee })),
+      tasks: z.array(
+        z.object({ task_type: z.string(), weight, assignee }),
+      ),
     }),
   ),
   hall_slots: z.array(
-    z.object({ date: z.string(), start_time: z.string(), assignee }),
+    z.object({ date: z.string(), start_time: z.string(), weight, assignee }),
   ),
 });
 
 export type TaskSchedule = z.infer<typeof schema>;
+
+/** Same hash as the us server, so the shared cached payload can mark "my duties". Null without the secret. */
+export function memberRef(email: string): string | null {
+  const secret = process.env.TASK_SCHEDULE_REF_SECRET;
+  if (!secret) return null;
+  return createHmac("sha256", secret)
+    .update(`member-ref:${email.trim().toLowerCase()}`)
+    .digest("hex");
+}
 
 /** Unset-safe like `payloadEnabled`: without the env vars the PDF is shown. */
 export function taskScheduleEnabled(): boolean {
