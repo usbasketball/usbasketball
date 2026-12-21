@@ -1,0 +1,68 @@
+import type { TaskSchedule } from "@/lib/task-schedule";
+
+type Match = TaskSchedule["matches"][number];
+
+export const TASK_COLUMNS = [
+  "referee1",
+  "referee2",
+  "scorer",
+  "timer",
+  "shotclock",
+] as const;
+export type TaskColumn = (typeof TASK_COLUMNS)[number];
+
+// The endpoint sends the FOYS role label; the grid has one column per role.
+const COLUMN_OF: Record<string, TaskColumn | undefined> = {
+  "Scheidsrechter club": "referee1",
+  Scorer: "scorer",
+  Timer: "timer",
+  "Schotklok operator": "shotclock",
+};
+
+/**
+ * The club's two referees fill Referee 1 then Referee 2, in the order sent.
+ * Anything without a free column (other roles, a third referee) goes to `other`
+ * so no volunteer disappears from the table.
+ */
+export function tasksByColumn(m: Match) {
+  const cols: Partial<Record<TaskColumn, Match["tasks"][number]["assignee"]>> =
+    {};
+  const other: Match["tasks"] = [];
+  for (const t of m.tasks) {
+    let col = COLUMN_OF[t.task_type];
+    if (col === "referee1" && cols.referee1) col = "referee2";
+    if (col && !cols[col]) cols[col] = t.assignee;
+    else other.push(t);
+  }
+  return { cols, other };
+}
+
+/** Row spans (the server sends matches sorted by date, then time; see public-task-schedule.md): `date` over a day, `slot` over matches starting at the same time. 0 = covered. */
+export function mergeSpans(matches: Pick<Match, "date" | "start_time">[]) {
+  const date = new Array<number>(matches.length).fill(0);
+  const slot = new Array<number>(matches.length).fill(0);
+  let dateStart = 0;
+  let slotStart = 0;
+  matches.forEach((m, i) => {
+    const prev = matches[i - 1];
+    if (!prev || prev.date !== m.date) dateStart = i;
+    if (!prev || prev.date !== m.date || prev.start_time !== m.start_time)
+      slotStart = i;
+    date[dateStart]++;
+    slot[slotStart]++;
+  });
+  return { date, slot };
+}
+
+/** True for odd time slots within a day, so each slot reads as one block. */
+export function slotBands(spans: ReturnType<typeof mergeSpans>): boolean[] {
+  return spans.date.reduce<{ n: number; out: boolean[] }>(
+    (acc, _, i) => {
+      if (spans.date[i] > 0) acc.n = 0;
+      else if (spans.slot[i] > 0) acc.n += 1;
+      acc.out.push(acc.n % 2 === 1);
+      return acc;
+    },
+    { n: 0, out: [] },
+  ).out;
+}

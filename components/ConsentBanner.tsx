@@ -16,7 +16,7 @@ export function ConsentBanner() {
   if (consent !== null && !settingsOpen) return null;
 
   const buttonClass =
-    "border border-slate-900 px-3 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-100";
+    "border border-slate-900 px-3 py-2 text-sm font-medium transition";
 
   return (
     <div
@@ -34,14 +34,14 @@ export function ConsentBanner() {
         <button
           type="button"
           onClick={() => save({ analytics: true })}
-          className={buttonClass}
+          className={`${buttonClass} bg-accent text-white hover:bg-brand-darker`}
         >
           {t("accept")}
         </button>
         <button
           type="button"
           onClick={() => save({ analytics: false })}
-          className={buttonClass}
+          className={`${buttonClass} text-slate-900 hover:bg-slate-100`}
         >
           {t("decline")}
         </button>

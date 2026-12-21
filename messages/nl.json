@@ -306,7 +306,20 @@
     "pdfTitle": "Takenschema PDF",
     "tableEmpty": "Er zijn nog geen taken ingepland.",
     "hallDuty": "Zaaldienst",
-    "refreshed": "FOYS-gegevens voor het laatst ververst op {when}."
+    "home": "Thuis",
+    "away": "Uit",
+    "date": "Datum",
+    "time": "Tijd",
+    "field": "Veld",
+    "referee1": "Scheidsrechter 1",
+    "referee2": "Scheidsrechter 2",
+    "scorer": "Scorer",
+    "timer": "Timer",
+    "shotclock": "24s-klok",
+    "caption": "Taakschema per wedstrijd",
+    "other": "Overig",
+    "noTask": "geen taak",
+    "refreshed": "Laatst bijgewerkt op {when}."
   },
   "ConfidentialCounsellor": {
     "title": "Vertrouwenspersonen",

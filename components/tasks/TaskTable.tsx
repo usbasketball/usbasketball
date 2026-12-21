@@ -1,10 +1,21 @@
 import { getFormatter, getTranslations } from "next-intl/server";
+import {
+  mergeSpans,
+  slotBands,
+  TASK_COLUMNS,
+  tasksByColumn,
+} from "@/lib/task-grid";
 import type { TaskSchedule } from "@/lib/task-schedule";
 
 type Assignee = TaskSchedule["hall_slots"][number]["assignee"];
 
-function who(a: Assignee) {
-  return a.team ? `${a.short_name} (${a.team})` : a.short_name;
+function Who({ a }: { a: Assignee }) {
+  return (
+    <>
+      {a.short_name}
+      {a.team && <span className="text-ink-muted"> · {a.team}</span>}
+    </>
+  );
 }
 
 export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
@@ -12,9 +23,10 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
   const format = await getFormatter();
   const day = (d: string) =>
     format.dateTime(new Date(`${d}T12:00:00Z`), {
-      weekday: "long",
+      weekday: "short",
       day: "numeric",
-      month: "long",
+      month: "short",
+      year: "numeric",
       timeZone: "Europe/Amsterdam",
     });
 
@@ -26,50 +38,152 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
     );
   }
 
-  return (
-    <div className="mt-8 space-y-10">
-      {schedule.matches.length > 0 && (
-        <ul className="space-y-4">
-          {schedule.matches.map((m) => (
-            <li
-              key={`${m.date}-${m.start_time}-${m.home_team}-${m.away_team}`}
-              className="border border-line p-4"
-            >
-              <p className="text-sm text-ink-muted">
-                {day(m.date)} · {m.start_time}
-                {m.field ? ` · ${m.field}` : ""}
-              </p>
-              <p className="font-semibold text-ink">
-                {m.home_team} – {m.away_team}
-              </p>
-              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 text-sm">
-                {m.tasks.map((task, i) => (
-                  <div key={i} className="contents">
-                    <dt className="text-ink-muted">{task.task_type}</dt>
-                    <dd className="text-ink">{who(task.assignee)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          ))}
-        </ul>
-      )}
+  const { matches } = schedule;
+  const spans = mergeSpans(matches);
+  const hall = new Map<string, Assignee[]>();
+  for (const s of schedule.hall_slots) {
+    const k = `${s.date}|${s.start_time}`;
+    hall.set(k, [...(hall.get(k) ?? []), s.assignee]);
+  }
+  const rows = matches.map((m) => ({ m, ...tasksByColumn(m) }));
+  const showOther = rows.some((r) => r.other.length > 0);
+  const matchSlots = new Set(matches.map((m) => `${m.date}|${m.start_time}`));
+  // Hall duty on a day or time without a home match has no row of its own.
+  const orphans = schedule.hall_slots.filter(
+    (s) => !matchSlots.has(`${s.date}|${s.start_time}`),
+  );
+  const band = slotBands(spans);
+  const empty = (
+    <span className="text-ink-muted" aria-label={t("noTask")}>
+      —
+    </span>
+  );
+  const head = [
+    "home",
+    "away",
+    "date",
+    "time",
+    "field",
+    "hallDuty",
+    ...TASK_COLUMNS,
+    ...(showOther ? (["other"] as const) : []),
+  ] as const;
 
-      {schedule.hall_slots.length > 0 && (
-        <section>
+  return (
+    <div className="mt-8">
+      <div className="max-h-[80vh] overflow-auto border border-line">
+        <table className="w-full border-collapse text-left text-sm">
+          <caption className="sr-only">{t("caption")}</caption>
+          <thead>
+            <tr>
+              {head.map((h) => (
+                <th
+                  key={h}
+                  scope="col"
+                  className="sticky top-0 z-10 whitespace-nowrap bg-paper px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted"
+                >
+                  {t(h)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ m, cols, other }, i) => {
+              const newDay = spans.date[i] > 0;
+              const hallDuty = hall.get(`${m.date}|${m.start_time}`);
+              const tint = band[i] ? "bg-paper/60" : "bg-white";
+              const border = newDay
+                ? "border-t-2 border-ink-muted"
+                : spans.slot[i] > 0
+                  ? "border-t border-ink"
+                  : "border-t border-line";
+              return (
+                <tr
+                  key={`${m.date}-${m.start_time}-${m.home_team}-${m.away_team}`}
+                  className={`${border} ${tint}`}
+                >
+                  <td className="whitespace-nowrap px-3 py-2">{m.home_team}</td>
+                  <td className="whitespace-nowrap px-3 py-2">{m.away_team}</td>
+                  {spans.date[i] > 0 && (
+                    <td
+                      rowSpan={spans.date[i]}
+                      className="whitespace-nowrap bg-paper px-3 py-2 align-top font-semibold"
+                    >
+                      {day(m.date)}
+                    </td>
+                  )}
+                  {spans.slot[i] > 0 && (
+                    <td
+                      rowSpan={spans.slot[i]}
+                      className="px-3 py-2 align-top font-bold tabular-nums"
+                    >
+                      {m.start_time.slice(0, 5)}
+                    </td>
+                  )}
+                  <td className="whitespace-nowrap px-3 py-2">
+                    {m.field ?? ""}
+                  </td>
+                  {spans.slot[i] > 0 && (
+                    <td
+                      rowSpan={spans.slot[i]}
+                      className="whitespace-nowrap px-3 py-2 align-top"
+                    >
+                      {hallDuty
+                        ? hallDuty.map((a, j) => (
+                            <div key={j}>
+                              <Who a={a} />
+                            </div>
+                          ))
+                        : empty}
+                    </td>
+                  )}
+                  {TASK_COLUMNS.map((c) => (
+                    <td key={c} className="whitespace-nowrap px-3 py-2">
+                      {cols[c] ? (
+                        <Who a={cols[c]} />
+                      ) : m.federation_referees && c.startsWith("referee") ? (
+                        <span className="text-ink-muted">NBB</span>
+                      ) : (
+                        empty
+                      )}
+                    </td>
+                  ))}
+                  {showOther && (
+                    <td className="whitespace-nowrap px-3 py-2">
+                      {other.length
+                        ? other.map((o, j) => (
+                            <div key={j}>
+                              <span className="text-ink-muted">
+                                {o.task_type}:{" "}
+                              </span>
+                              <Who a={o.assignee} />
+                            </div>
+                          ))
+                        : empty}
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {orphans.length > 0 && (
+        <section className="mt-8">
           <h2 className="font-display text-2xl uppercase tracking-wide text-ink">
             {t("hallDuty")}
           </h2>
           <ul className="mt-4 divide-y divide-line border border-line">
-            {schedule.hall_slots.map((s) => (
+            {orphans.map((s) => (
               <li
                 key={`${s.date}-${s.start_time}-${s.assignee.short_name}`}
                 className="flex justify-between gap-4 p-3 text-sm"
               >
                 <span className="text-ink-muted">
-                  {day(s.date)} · {s.start_time}
+                  {day(s.date)} · {s.start_time.slice(0, 5)}
                 </span>
-                <span className="text-ink">{who(s.assignee)}</span>
+                <Who a={s.assignee} />
               </li>
             ))}
           </ul>
@@ -77,7 +191,7 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
       )}
 
       {schedule.fetched_at && (
-        <p className="text-xs text-ink-muted">
+        <p className="mt-4 text-xs text-ink-muted">
           {t("refreshed", {
             when: format.dateTime(new Date(schedule.fetched_at), {
               dateStyle: "medium",
