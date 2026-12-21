@@ -2,6 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import {
   mergeSpans,
   slotBands,
+  sortMatches,
   TASK_COLUMNS,
   tasksByColumn,
 } from "@/lib/task-grid";
@@ -38,7 +39,7 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
     );
   }
 
-  const { matches } = schedule;
+  const matches = sortMatches(schedule.matches);
   const spans = mergeSpans(matches);
   const hall = new Map<string, Assignee[]>();
   for (const s of schedule.hall_slots) {

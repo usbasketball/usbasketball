@@ -37,7 +37,17 @@ export function tasksByColumn(m: Match) {
   return { cols, other };
 }
 
-/** Row spans (the server sends matches sorted by date, then time; see public-task-schedule.md): `date` over a day, `slot` over matches starting at the same time. 0 = covered. */
+/** Matches by date, then start time (the server's order is not reliable); stable, so ties keep their order. */
+export function sortMatches<M extends Pick<Match, "date" | "start_time">>(
+  matches: M[],
+): M[] {
+  return [...matches].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time),
+  );
+}
+
+/** Row spans (matches must be sorted, see `sortMatches`): `date` over a day, `slot` over matches starting at the same time. 0 = covered. */
 export function mergeSpans(matches: Pick<Match, "date" | "start_time">[]) {
   const date = new Array<number>(matches.length).fill(0);
   const slot = new Array<number>(matches.length).fill(0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeSpans, tasksByColumn } from "./task-grid";
+import { mergeSpans, sortMatches, tasksByColumn } from "./task-grid";
 
 const a = (short_name: string) => ({ short_name, team: null });
 const match = (tasks: [string, string][]) => ({
@@ -42,5 +42,28 @@ describe("mergeSpans", () => {
       date: [3, 0, 0, 1],
       slot: [1, 2, 0, 1],
     });
+  });
+});
+
+describe("sortMatches", () => {
+  it("orders by date then time, keeps ties stable, and does not mutate", () => {
+    const m = (date: string, start_time: string, home_team: string) => ({
+      date,
+      start_time,
+      home_team,
+    });
+    const input = [
+      m("2027-03-21", "17:00", "a"),
+      m("2027-03-20", "14:00", "b"),
+      m("2027-03-21", "13:00", "c"),
+      m("2027-03-21", "17:00", "d"),
+    ];
+    expect(sortMatches(input).map((x) => x.home_team)).toEqual([
+      "b",
+      "c",
+      "a",
+      "d",
+    ]);
+    expect(input[0].home_team).toBe("a");
   });
 });
