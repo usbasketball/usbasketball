@@ -303,7 +303,10 @@
     "intro": "Spelers met een taak moeten 15 minuten voor aanvang van de wedstrijd aanwezig zijn. Even opfrissen wat een taak inhoudt? Je vindt de uitleg van elke taak op de <link>leerpagina</link>.",
     "empty": "Er is nog geen takenschema beschikbaar.",
     "download": "PDF downloaden",
-    "pdfTitle": "Takenschema PDF"
+    "pdfTitle": "Takenschema PDF",
+    "tableEmpty": "Er zijn nog geen taken ingepland.",
+    "hallDuty": "Zaaldienst",
+    "refreshed": "FOYS-gegevens voor het laatst ververst op {when}."
   },
   "ConfidentialCounsellor": {
     "title": "Vertrouwenspersonen",
