@@ -20,6 +20,8 @@ const schema = z.object({
       home_team: z.string(),
       away_team: z.string(),
       field: z.string().nullable(),
+      // NBB appoints the referees; not sent by older servers.
+      federation_referees: z.boolean().optional(),
       tasks: z.array(z.object({ task_type: z.string(), assignee })),
     }),
   ),

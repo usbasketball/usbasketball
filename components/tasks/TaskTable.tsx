@@ -117,7 +117,7 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
                       rowSpan={spans.slot[i]}
                       className="px-3 py-2 align-top font-bold tabular-nums"
                     >
-                      {m.start_time}
+                      {m.start_time.slice(0, 5)}
                     </td>
                   )}
                   <td className="whitespace-nowrap px-3 py-2">
@@ -139,7 +139,13 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
                   )}
                   {TASK_COLUMNS.map((c) => (
                     <td key={c} className="whitespace-nowrap px-3 py-2">
-                      {cols[c] ? <Who a={cols[c]} /> : empty}
+                      {cols[c] ? (
+                        <Who a={cols[c]} />
+                      ) : m.federation_referees && c.startsWith("referee") ? (
+                        <span className="text-ink-muted">NBB</span>
+                      ) : (
+                        empty
+                      )}
                     </td>
                   ))}
                   {showOther && (
@@ -175,7 +181,7 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
                 className="flex justify-between gap-4 p-3 text-sm"
               >
                 <span className="text-ink-muted">
-                  {day(s.date)} · {s.start_time}
+                  {day(s.date)} · {s.start_time.slice(0, 5)}
                 </span>
                 <Who a={s.assignee} />
               </li>

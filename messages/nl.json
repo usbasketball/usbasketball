@@ -319,7 +319,7 @@
     "caption": "Taakschema per wedstrijd",
     "other": "Overig",
     "noTask": "geen taak",
-    "refreshed": "FOYS-gegevens voor het laatst ververst op {when}."
+    "refreshed": "Laatst bijgewerkt op {when}."
   },
   "ConfidentialCounsellor": {
     "title": "Vertrouwenspersonen",

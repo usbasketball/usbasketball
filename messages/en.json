@@ -319,7 +319,7 @@
     "caption": "Match duty schedule",
     "other": "Other",
     "noTask": "no task",
-    "refreshed": "FOYS data last refreshed {when}."
+    "refreshed": "Last updated at {when}."
   },
   "Learning": {
     "title": "Learning materials",
