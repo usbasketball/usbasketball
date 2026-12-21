@@ -5,7 +5,7 @@ import { auth0, authEnabled } from "@/lib/auth";
 import { pageMetadata } from "@/lib/seo";
 import { TaskTable } from "@/components/tasks/TaskTable";
 import { tasksTable } from "@/lib/flags";
-import { getTaskSchedule } from "@/lib/task-schedule";
+import { getTaskSchedule, memberRef } from "@/lib/task-schedule";
 import { getTasksPdf } from "@/lib/tasks-pdf";
 
 type Props = {
@@ -35,6 +35,8 @@ export default async function TasksPage({ params }: Props) {
   }
 
   const schedule = (await tasksTable()) ? await getTaskSchedule() : null;
+  const email = session.user.email_verified ? session.user.email : null;
+  const mine = email ? memberRef(email) : null;
   const pdf = schedule ? null : await getTasksPdf();
 
   return (
@@ -56,7 +58,7 @@ export default async function TasksPage({ params }: Props) {
       </p>
 
       {schedule ? (
-        <TaskTable schedule={schedule} />
+        <TaskTable schedule={schedule} mine={mine} />
       ) : !pdf ? (
         <p className="mt-12 border border-line bg-paper p-8 text-center text-ink-muted">
           {t("empty")}

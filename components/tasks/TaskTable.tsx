@@ -5,21 +5,23 @@ import {
   sortMatches,
   TASK_COLUMNS,
   tasksByColumn,
+  isMine,
 } from "@/lib/task-grid";
+import { TaskAssignment } from "@/components/tasks/TaskAssignment";
 import type { TaskSchedule } from "@/lib/task-schedule";
 
-type Assignee = TaskSchedule["hall_slots"][number]["assignee"];
+// Cell background for the member's own duty.
+const MINE = "bg-accent/10";
 
-function Who({ a }: { a: Assignee }) {
-  return (
-    <>
-      {a.short_name}
-      {a.team && <span className="text-ink-muted"> · {a.team}</span>}
-    </>
-  );
-}
+type HallSlot = TaskSchedule["hall_slots"][number];
 
-export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
+export async function TaskTable({
+  schedule,
+  mine,
+}: {
+  schedule: TaskSchedule;
+  mine: string | null;
+}) {
   const t = await getTranslations("Tasks");
   const format = await getFormatter();
   const day = (d: string) =>
@@ -41,10 +43,10 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
 
   const matches = sortMatches(schedule.matches);
   const spans = mergeSpans(matches);
-  const hall = new Map<string, Assignee[]>();
+  const hall = new Map<string, HallSlot[]>();
   for (const s of schedule.hall_slots) {
     const k = `${s.date}|${s.start_time}`;
-    hall.set(k, [...(hall.get(k) ?? []), s.assignee]);
+    hall.set(k, [...(hall.get(k) ?? []), s]);
   }
   const rows = matches.map((m) => ({ m, ...tasksByColumn(m) }));
   const showOther = rows.some((r) => r.other.length > 0);
@@ -127,21 +129,32 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
                   {spans.slot[i] > 0 && (
                     <td
                       rowSpan={spans.slot[i]}
-                      className="whitespace-nowrap px-3 py-2 align-top"
+                      className={`whitespace-nowrap px-3 py-2 align-top ${hallDuty?.some((s) => isMine(s.assignee, mine)) ? MINE : ""}`}
                     >
                       {hallDuty
-                        ? hallDuty.map((a, j) => (
+                        ? hallDuty.map((s, j) => (
                             <div key={j}>
-                              <Who a={a} />
+                              <TaskAssignment
+                                assignee={s.assignee}
+                                weight={s.weight}
+                                user_ref={mine}
+                              />
                             </div>
                           ))
                         : empty}
                     </td>
                   )}
                   {TASK_COLUMNS.map((c) => (
-                    <td key={c} className="whitespace-nowrap px-3 py-2">
+                    <td
+                      key={c}
+                      className={`whitespace-nowrap px-3 py-2 ${cols[c] && isMine(cols[c].assignee, mine) ? MINE : ""}`}
+                    >
                       {cols[c] ? (
-                        <Who a={cols[c]} />
+                        <TaskAssignment
+                          assignee={cols[c].assignee}
+                          weight={cols[c].weight}
+                          user_ref={mine}
+                        />
                       ) : m.federation_referees && c.startsWith("referee") ? (
                         <span className="text-ink-muted">NBB</span>
                       ) : (
@@ -150,14 +163,20 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
                     </td>
                   ))}
                   {showOther && (
-                    <td className="whitespace-nowrap px-3 py-2">
+                    <td
+                      className={`whitespace-nowrap px-3 py-2 ${other.some((o) => isMine(o.assignee, mine)) ? MINE : ""}`}
+                    >
                       {other.length
                         ? other.map((o, j) => (
                             <div key={j}>
                               <span className="text-ink-muted">
                                 {o.task_type}:{" "}
                               </span>
-                              <Who a={o.assignee} />
+                              <TaskAssignment
+                                assignee={o.assignee}
+                                weight={o.weight}
+                                user_ref={mine}
+                              />
                             </div>
                           ))
                         : empty}
@@ -179,12 +198,16 @@ export async function TaskTable({ schedule }: { schedule: TaskSchedule }) {
             {orphans.map((s) => (
               <li
                 key={`${s.date}-${s.start_time}-${s.assignee.short_name}`}
-                className="flex justify-between gap-4 p-3 text-sm"
+                className={`flex justify-between gap-4 p-3 text-sm ${isMine(s.assignee, mine) ? MINE : ""}`}
               >
                 <span className="text-ink-muted">
                   {day(s.date)} · {s.start_time.slice(0, 5)}
                 </span>
-                <Who a={s.assignee} />
+                <TaskAssignment
+                  assignee={s.assignee}
+                  weight={s.weight}
+                  user_ref={mine}
+                />
               </li>
             ))}
           </ul>

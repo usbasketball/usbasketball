@@ -319,6 +319,7 @@
     "caption": "Match duty schedule",
     "other": "Other",
     "noTask": "no task",
+    "mine": "your duty",
     "refreshed": "Last updated at {when}."
   },
   "Learning": {

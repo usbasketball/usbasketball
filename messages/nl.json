@@ -319,6 +319,7 @@
     "caption": "Taakschema per wedstrijd",
     "other": "Overig",
     "noTask": "geen taak",
+    "mine": "jouw taak",
     "refreshed": "Laatst bijgewerkt op {when}."
   },
   "ConfidentialCounsellor": {

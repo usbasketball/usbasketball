@@ -22,9 +22,9 @@ describe("tasksByColumn", () => {
         ["Scheidsrechter club", "Third"],
       ]),
     );
-    expect(r.referee1?.short_name).toBe("Pien");
-    expect(r.referee2?.short_name).toBe("Agnes");
-    expect(r.scorer?.short_name).toBe("Emma");
+    expect(r.referee1?.assignee.short_name).toBe("Pien");
+    expect(r.referee2?.assignee.short_name).toBe("Agnes");
+    expect(r.scorer?.assignee.short_name).toBe("Emma");
     expect(r.timer).toBeUndefined();
     expect(other.map((t) => t.assignee.short_name)).toEqual(["X", "Third"]);
   });

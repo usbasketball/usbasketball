@@ -79,3 +79,19 @@ describe("getTaskSchedule", () => {
     expect(await getTaskSchedule()).toEqual(valid);
   });
 });
+
+describe("memberRef", () => {
+  it("is null without the secret", async () => {
+    const { memberRef } = await import("./task-schedule");
+    expect(memberRef("a@b.nl")).toBeNull();
+  });
+
+  it("hashes the normalized email under its own prefix", async () => {
+    process.env.TASK_SCHEDULE_REF_SECRET = "s";
+    const { memberRef } = await import("./task-schedule");
+    const { createHmac } = await import("node:crypto");
+    const want = createHmac("sha256", "s").update("member-ref:a@b.nl").digest("hex");
+    expect(memberRef("  A@B.nl ")).toBe(want);
+    delete process.env.TASK_SCHEDULE_REF_SECRET;
+  });
+});
