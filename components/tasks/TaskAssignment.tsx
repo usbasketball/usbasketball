@@ -16,7 +16,7 @@ export function TaskAssignment({ assignee, weight }: TaskAssignmentProps) {
         <span className="text-ink-muted"> · {assignee.team}</span>
       )}
       {weight !== undefined && weight > 1 && (
-        <span className="ml-1.5 rounded-full border border-accent px-1.5 py-0.5 text-xs font-semibold leading-none text-accent">
+        <span className="ml-1.5 border border-accent px-1.5 py-0.5 text-xs font-semibold leading-none text-accent">
           ×{weight}
         </span>
       )}
