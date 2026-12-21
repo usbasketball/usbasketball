@@ -38,12 +38,14 @@ export default async function TasksPage({ params }: Props) {
   const pdf = schedule ? null : await getTasksPdf();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <div
+      className={`mx-auto px-4 py-16 sm:px-6 ${schedule ? "max-w-7xl" : "max-w-3xl"}`}
+    >
       <h1 className="font-display text-4xl uppercase tracking-wide text-ink sm:text-5xl">
         {t("title")}
       </h1>
 
-      <p className="mt-4 text-ink-muted">
+      <p className="mt-4 max-w-3xl text-ink-muted">
         {t.rich("intro", {
           link: (chunks) => (
             <Link href="/learning" className="underline hover:text-ink">

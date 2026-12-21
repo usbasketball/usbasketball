@@ -306,6 +306,18 @@
     "pdfTitle": "Task schedule PDF",
     "tableEmpty": "No upcoming duties have been planned yet.",
     "hallDuty": "Hall duty",
+    "home": "Home team",
+    "away": "Away team",
+    "date": "Date",
+    "time": "Time",
+    "field": "Field",
+    "referee1": "Referee 1",
+    "referee2": "Referee 2",
+    "scorer": "Scorer",
+    "timer": "Timer",
+    "shotclock": "24s Shotclock Op",
+    "caption": "Match duty schedule",
+    "noTask": "no task",
     "refreshed": "FOYS data last refreshed {when}."
   },
   "Learning": {
