@@ -3,6 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { auth0, authEnabled } from "@/lib/auth";
 import { pageMetadata } from "@/lib/seo";
+import { TaskTable } from "@/components/tasks/TaskTable";
+import { tasksTable } from "@/lib/flags";
+import { getTaskSchedule } from "@/lib/task-schedule";
 import { getTasksPdf } from "@/lib/tasks-pdf";
 
 type Props = {
@@ -31,7 +34,8 @@ export default async function TasksPage({ params }: Props) {
     return redirect({ href: "/login", locale });
   }
 
-  const pdf = await getTasksPdf();
+  const schedule = (await tasksTable()) ? await getTaskSchedule() : null;
+  const pdf = schedule ? null : await getTasksPdf();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -49,7 +53,9 @@ export default async function TasksPage({ params }: Props) {
         })}
       </p>
 
-      {!pdf ? (
+      {schedule ? (
+        <TaskTable schedule={schedule} />
+      ) : !pdf ? (
         <p className="mt-12 border border-line bg-paper p-8 text-center text-ink-muted">
           {t("empty")}
         </p>

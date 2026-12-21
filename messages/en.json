@@ -303,7 +303,10 @@
     "intro": "Players assigned a duty must be present 15 minutes before the start of the match. Need a refresher on what a task involves? Find the explanation of each task on the <link>learning page</link>.",
     "empty": "No task schedule is available yet.",
     "download": "Download PDF",
-    "pdfTitle": "Task schedule PDF"
+    "pdfTitle": "Task schedule PDF",
+    "tableEmpty": "No upcoming duties have been planned yet.",
+    "hallDuty": "Hall duty",
+    "refreshed": "FOYS data last refreshed {when}."
   },
   "Learning": {
     "title": "Learning materials",

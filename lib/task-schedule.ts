@@ -1,0 +1,97 @@
+import { unstable_cache } from "next/cache";
+import { z } from "zod";
+
+export const TASK_SCHEDULE_TAG = "task-schedule";
+
+const assignee = z.object({
+  short_name: z.string(),
+  team: z.string().nullable(),
+});
+
+// Allow-list mirror of GET /public/v1/task-schedule (usbasketball/us).
+const schema = z.object({
+  season: z.string(),
+  half: z.number(),
+  fetched_at: z.string().nullable(),
+  matches: z.array(
+    z.object({
+      date: z.string(),
+      start_time: z.string(),
+      home_team: z.string(),
+      away_team: z.string(),
+      field: z.string().nullable(),
+      tasks: z.array(z.object({ task_type: z.string(), assignee })),
+    }),
+  ),
+  hall_slots: z.array(
+    z.object({ date: z.string(), start_time: z.string(), assignee }),
+  ),
+});
+
+export type TaskSchedule = z.infer<typeof schema>;
+
+/** Unset-safe like `payloadEnabled`: without the env vars the PDF is shown. */
+export function taskScheduleEnabled(): boolean {
+  return Boolean(
+    process.env.TASK_SCHEDULE_API_URL &&
+    process.env.AUTH0_DOMAIN &&
+    process.env.AUTH0_AUDIENCE &&
+    process.env.AUTH0_CLIENT_ID &&
+    process.env.AUTH0_CLIENT_SECRET,
+  );
+}
+
+let token: { value: string; expiresAt: number } | null = null;
+
+async function getToken(): Promise<string> {
+  if (token && token.expiresAt > Date.now()) return token.value;
+  const res = await fetch(`https://${process.env.AUTH0_DOMAIN}/oauth/token`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      grant_type: "client_credentials",
+      client_id: process.env.AUTH0_CLIENT_ID,
+      client_secret: process.env.AUTH0_CLIENT_SECRET,
+      audience: process.env.AUTH0_AUDIENCE,
+    }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Auth0 token request failed: ${res.status}`);
+  const body = z
+    .object({ access_token: z.string(), expires_in: z.number() })
+    .parse(await res.json());
+  // Refresh a minute early.
+  token = {
+    value: body.access_token,
+    expiresAt: Date.now() + (body.expires_in - 60) * 1000,
+  };
+  return token.value;
+}
+
+async function fetchSchedule(): Promise<TaskSchedule> {
+  const res = await fetch(process.env.TASK_SCHEDULE_API_URL!, {
+    headers: { authorization: `Bearer ${await getToken()}` },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Task schedule request failed: ${res.status}`);
+  return schema.parse(await res.json());
+}
+
+const cached = unstable_cache(fetchSchedule, ["task-schedule"], {
+  tags: [TASK_SCHEDULE_TAG],
+  revalidate: 300,
+});
+
+// shortcut: last-good value lives per server instance, upgrade to a shared store if outages matter.
+let lastGood: TaskSchedule | null = null;
+
+/** Errors throw inside the cached function so Next never stores them. */
+export async function getTaskSchedule(): Promise<TaskSchedule | null> {
+  if (!taskScheduleEnabled()) return null;
+  try {
+    return (lastGood = await cached());
+  } catch (error) {
+    console.error("Failed to read the task schedule", error);
+    return lastGood;
+  }
+}
