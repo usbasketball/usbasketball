@@ -137,7 +137,6 @@ export async function TaskTable({
                               <TaskAssignment
                                 assignee={s.assignee}
                                 weight={s.weight}
-                                user_ref={mine}
                               />
                             </div>
                           ))
@@ -153,7 +152,6 @@ export async function TaskTable({
                         <TaskAssignment
                           assignee={cols[c].assignee}
                           weight={cols[c].weight}
-                          user_ref={mine}
                         />
                       ) : m.federation_referees && c.startsWith("referee") ? (
                         <span className="text-ink-muted">NBB</span>
@@ -175,7 +173,6 @@ export async function TaskTable({
                               <TaskAssignment
                                 assignee={o.assignee}
                                 weight={o.weight}
-                                user_ref={mine}
                               />
                             </div>
                           ))
@@ -203,11 +200,7 @@ export async function TaskTable({
                 <span className="text-ink-muted">
                   {day(s.date)} · {s.start_time.slice(0, 5)}
                 </span>
-                <TaskAssignment
-                  assignee={s.assignee}
-                  weight={s.weight}
-                  user_ref={mine}
-                />
+                <TaskAssignment assignee={s.assignee} weight={s.weight} />
               </li>
             ))}
           </ul>
