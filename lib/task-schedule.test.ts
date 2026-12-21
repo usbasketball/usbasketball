@@ -5,7 +5,7 @@ vi.mock("next/cache", () => ({
 }));
 
 const ENV = {
-  TASK_SCHEDULE_API_URL: "https://api.test",
+  TASK_SCHEDULE_API_URL: "https://api.test/public/v1/task-schedule",
   AUTH0_DOMAIN: "t.eu.auth0.com",
   AUTH0_AUDIENCE: "aud",
   AUTH0_CLIENT_ID: "id",

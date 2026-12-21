@@ -3,7 +3,10 @@ import { z } from "zod";
 
 export const TASK_SCHEDULE_TAG = "task-schedule";
 
-const assignee = z.object({ short_name: z.string(), team: z.string().nullable() });
+const assignee = z.object({
+  short_name: z.string(),
+  team: z.string().nullable(),
+});
 
 // Allow-list mirror of GET /public/v1/task-schedule (usbasketball/us).
 const schema = z.object({
@@ -18,10 +21,10 @@ const schema = z.object({
       away_team: z.string(),
       field: z.string().nullable(),
       tasks: z.array(z.object({ task_type: z.string(), assignee })),
-    })
+    }),
   ),
   hall_slots: z.array(
-    z.object({ date: z.string(), start_time: z.string(), assignee })
+    z.object({ date: z.string(), start_time: z.string(), assignee }),
   ),
 });
 
@@ -31,10 +34,10 @@ export type TaskSchedule = z.infer<typeof schema>;
 export function taskScheduleEnabled(): boolean {
   return Boolean(
     process.env.TASK_SCHEDULE_API_URL &&
-      process.env.AUTH0_DOMAIN &&
-      process.env.AUTH0_AUDIENCE &&
-      process.env.AUTH0_CLIENT_ID &&
-      process.env.AUTH0_CLIENT_SECRET
+    process.env.AUTH0_DOMAIN &&
+    process.env.AUTH0_AUDIENCE &&
+    process.env.AUTH0_CLIENT_ID &&
+    process.env.AUTH0_CLIENT_SECRET,
   );
 }
 
@@ -66,10 +69,10 @@ async function getToken(): Promise<string> {
 }
 
 async function fetchSchedule(): Promise<TaskSchedule> {
-  const res = await fetch(
-    `${process.env.TASK_SCHEDULE_API_URL}/public/v1/task-schedule`,
-    { headers: { authorization: `Bearer ${await getToken()}` }, cache: "no-store" }
-  );
+  const res = await fetch(process.env.TASK_SCHEDULE_API_URL!, {
+    headers: { authorization: `Bearer ${await getToken()}` },
+    cache: "no-store",
+  });
   if (!res.ok) throw new Error(`Task schedule request failed: ${res.status}`);
   return schema.parse(await res.json());
 }
