@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeSpans, sortMatches, tasksByColumn } from "./task-grid";
+import { isMine, mergeSpans, sortMatches, tasksByColumn } from "./task-grid";
 
 const a = (short_name: string) => ({ short_name, team: null });
 const match = (tasks: [string, string][]) => ({
@@ -65,5 +65,17 @@ describe("sortMatches", () => {
       "d",
     ]);
     expect(input[0].home_team).toBe("a");
+  });
+});
+
+describe("isMine", () => {
+  it("matches only the same member_ref", () => {
+    expect(isMine({ member_ref: "abc" }, "abc")).toBe(true);
+    expect(isMine({ member_ref: "abc" }, "x")).toBe(false);
+  });
+
+  it("never matches when the member has no ref", () => {
+    expect(isMine({ member_ref: null }, null)).toBe(false);
+    expect(isMine({}, null)).toBe(false);
   });
 });
