@@ -11,7 +11,7 @@ import { TaskAssignment } from "@/components/tasks/TaskAssignment";
 import type { TaskSchedule } from "@/lib/task-schedule";
 
 // Cell background for the member's own duty.
-const MINE = "bg-accent/10";
+const MINE = "bg-amber-100";
 
 type HallSlot = TaskSchedule["hall_slots"][number];
 
