@@ -330,7 +330,9 @@
     "onlyMine": "Alleen mijn taken",
     "noMatches": "Geen taken gevonden met deze filters.",
     "downloadPdf": "Download PDF",
-    "refreshed": "Laatst bijgewerkt op {when}."
+    "refreshed": "Laatst bijgewerkt op {when}.",
+    "pdfScope": "Seizoen {season} · {half, select, 1 {eerste helft} 2 {tweede helft} other {helft {half}}}",
+    "pdfDownloaded": "Gedownload op {when}."
   },
   "ConfidentialCounsellor": {
     "title": "Vertrouwenspersonen",

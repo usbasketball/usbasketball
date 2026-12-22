@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   getData: vi.fn(),
   save: vi.fn(),
   text: vi.fn(),
+  addImage: vi.fn(),
   autoTable: vi.fn(),
 }));
 vi.mock("@/lib/actions/task-pdf", () => ({ getTaskPdfData: m.getData }));
@@ -16,6 +17,13 @@ vi.mock("jspdf", () => ({
   jsPDF: vi.fn(function () {
     return {
       setFontSize: vi.fn(),
+      setFont: vi.fn(),
+      setTextColor: vi.fn(),
+      setDrawColor: vi.fn(),
+      setLineWidth: vi.fn(),
+      line: vi.fn(),
+      addImage: m.addImage,
+      internal: { pageSize: { getWidth: () => 297 } },
       text: m.text,
       save: m.save,
       lastAutoTable: { finalY: 100 },
@@ -27,16 +35,26 @@ vi.mock("jspdf-autotable", () => ({ default: m.autoTable }));
 import { DownloadPdfButton } from "./DownloadPdfButton";
 
 const props = {
-  title: "Task schedule 2026",
-  hallTitle: "Hall duty",
   fileName: "plan.pdf",
   label: "Download PDF",
   busyLabel: "Generating…",
   errorLabel: "Could not create the PDF.",
 };
 const data: PdfData = {
-  head: ["Home", "Other"],
-  rows: [["A", ""]],
+  title: "US Basketball · Task schedule",
+  subtitle: "Season 2026-2027 · second half",
+  updated: "Last updated at 10 Jan",
+  downloaded: "Downloaded at 11 Jan",
+  hallTitle: "Hall duty",
+  head: ["Home", "Date"],
+  rows: [
+    {
+      cells: [{ text: "A" }, { text: "Sun", rowSpan: 2, bold: true }],
+      band: false,
+      rule: "day",
+    },
+    { cells: [{ text: "B" }], band: true, rule: null },
+  ],
   extra: [],
 };
 const click = async (el: HTMLElement) => {
@@ -44,34 +62,43 @@ const click = async (el: HTMLElement) => {
 };
 
 describe("DownloadPdfButton", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // No logo in tests: the PDF must still be made without it.
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
+  });
   afterEach(() => {
     document.body.innerHTML = "";
   });
 
-  it("builds and saves the PDF, dropping an empty Other column", async () => {
+  it("builds and saves the PDF with the heading, timestamps and merged cells", async () => {
     m.getData.mockResolvedValue(data);
     const { el } = mount(<DownloadPdfButton {...props} />);
     await click(el);
     expect(m.getData).toHaveBeenCalledWith("nl");
     expect(m.save).toHaveBeenCalledWith("plan.pdf");
-    expect(m.text).toHaveBeenCalledWith("Task schedule 2026", 14, 14);
+    const drawn = m.text.mock.calls.map((c) => c[0]);
+    expect(drawn).toEqual(
+      expect.arrayContaining([
+        data.title,
+        data.subtitle,
+        data.updated,
+        data.downloaded,
+      ]),
+    );
     const opts = m.autoTable.mock.calls[0][1];
-    expect(opts.head).toEqual([["Home"]]);
-    expect(opts.body).toEqual([["A"]]);
+    expect(opts.head).toEqual([["Home", "Date"]]);
+    expect(opts.body[0][1]).toMatchObject({ content: "Sun", rowSpan: 2 });
+    expect(opts.body[1]).toHaveLength(1);
+    expect(m.addImage).not.toHaveBeenCalled();
     expect(m.autoTable).toHaveBeenCalledTimes(1);
     expect(el.querySelector("[role=alert]")).toBeNull();
   });
 
-  it("keeps the Other column when used and adds the hall-duty list", async () => {
-    m.getData.mockResolvedValue({
-      head: ["Home", "Other"],
-      rows: [["A", "Coach: Lee"]],
-      extra: [["Sat", "09:00", "Orla"]],
-    });
+  it("adds the hall-duty list", async () => {
+    m.getData.mockResolvedValue({ ...data, extra: [["Sat", "09:00", "Orla"]] });
     const { el } = mount(<DownloadPdfButton {...props} />);
     await click(el);
-    expect(m.autoTable.mock.calls[0][1].head).toEqual([["Home", "Other"]]);
     expect(m.autoTable).toHaveBeenCalledTimes(2);
     expect(m.text).toHaveBeenCalledWith("Hall duty", 14, 110);
   });
