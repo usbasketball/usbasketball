@@ -113,4 +113,9 @@ describe("TaskTable", () => {
     expect(cell("Rivals")).not.toContain("whitespace-nowrap");
     expect(cell("2026-01-10")).not.toContain("whitespace-nowrap");
   });
+
+  it("keeps the scroller positioned so sr-only text can't extend the page below the footer", async () => {
+    const html = await render(base);
+    expect(html).toMatch(/<div class="relative [^"]*overflow-auto/);
+  });
 });

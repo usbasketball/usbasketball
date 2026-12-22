@@ -123,7 +123,8 @@ export async function TaskTable({
   return (
     <div className="mt-8">
       {toolbar}
-      <div className="mt-4 max-h-[80vh] overflow-auto border border-line">
+      {/* relative: keeps the sr-only text inside the scroller, else it extends the page below the footer */}
+      <div className="relative mt-4 max-h-[80vh] overflow-auto border border-line">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{t("caption")}</caption>
           <thead>
