@@ -69,19 +69,13 @@ export function buildPdfData(
   const matches = sortMatches(schedule.matches);
   const spans = mergeSpans(matches);
   const band = slotBands(spans);
-  const built = matches.map((m) => {
+  // Like the page, the Other column only appears when someone has an other duty.
+  const showOther = matches.some((m) => tasksByColumn(m).other.length > 0);
+  const rows = matches.map((m, i): PdfRow => {
     const { cols, other } = tasksByColumn(m);
     const hall = schedule.hall_slots
       .filter((s) => s.date === m.date && s.start_time === m.start_time)
       .map((s) => who(s.assignee, s.weight));
-    const otherText = other
-      .map((o) => `${o.task_type}: ${who(o.assignee, o.weight)}`)
-      .join("\n");
-    return { m, cols, hall, otherText };
-  });
-  // Like the page, the Other column only appears when someone has an other duty.
-  const showOther = built.some((r) => r.otherText);
-  const rows = built.map(({ m, cols, hall, otherText }, i): PdfRow => {
     const cells: PdfCell[] = [
       { text: latin1(m.home_team) },
       { text: latin1(m.away_team) },
@@ -110,7 +104,12 @@ export function buildPdfData(
             ? "NBB"
             : "",
       });
-    if (showOther) cells.push({ text: otherText });
+    if (showOther)
+      cells.push({
+        text: other
+          .map((o) => `${o.task_type}: ${who(o.assignee, o.weight)}`)
+          .join("\n"),
+      });
     return {
       cells,
       band: band[i],

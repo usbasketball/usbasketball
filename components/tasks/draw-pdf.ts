@@ -13,9 +13,10 @@ export function drawTaskPdf(
   logo: { url: string; w: number } | null,
 ) {
   const left = 14;
+  const top = 10;
   let textX = left;
   if (logo) {
-    doc.addImage(logo.url, "PNG", left, 10, logo.w, LOGO_HEIGHT);
+    doc.addImage(logo.url, "PNG", left, top, logo.w, LOGO_HEIGHT);
     textX = left + logo.w + 5;
   }
   doc.setFont("helvetica", "bold");
@@ -43,7 +44,7 @@ export function drawTaskPdf(
         },
       })),
     ),
-    startY: 10 + LOGO_HEIGHT + 4,
+    startY: top + LOGO_HEIGHT + 4,
     theme: "plain",
     styles: { fontSize: 7, cellPadding: 1.5, lineColor: 220, lineWidth: 0 },
     headStyles: { fillColor: [40, 40, 40], textColor: 255 },
