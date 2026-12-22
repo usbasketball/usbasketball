@@ -18,12 +18,10 @@ interface TaskTableProps {
   mine: string | null;
 }
 
-export async function TaskTable({
-  schedule,
-  mine,
-}: TaskTableProps) {
+export async function TaskTable({ schedule, mine }: TaskTableProps) {
   const t = await getTranslations("Tasks");
   const format = await getFormatter();
+  const doubleDutyHint = t("doubleDutyHint");
   const day = (d: string) =>
     format.dateTime(new Date(`${d}T12:00:00Z`), {
       weekday: "short",
@@ -137,6 +135,7 @@ export async function TaskTable({
                               <TaskAssignment
                                 assignee={s.assignee}
                                 weight={s.weight}
+                                doubleDutyHint={doubleDutyHint}
                               />
                             </div>
                           ))
@@ -152,6 +151,7 @@ export async function TaskTable({
                         <TaskAssignment
                           assignee={cols[c].assignee}
                           weight={cols[c].weight}
+                          doubleDutyHint={doubleDutyHint}
                         />
                       ) : m.federation_referees && c.startsWith("referee") ? (
                         <span className="text-ink-muted">NBB</span>
@@ -173,6 +173,7 @@ export async function TaskTable({
                               <TaskAssignment
                                 assignee={o.assignee}
                                 weight={o.weight}
+                                doubleDutyHint={doubleDutyHint}
                               />
                             </div>
                           ))
@@ -200,7 +201,11 @@ export async function TaskTable({
                 <span className="text-ink-muted">
                   {day(s.date)} · {s.start_time.slice(0, 5)}
                 </span>
-                <TaskAssignment assignee={s.assignee} weight={s.weight} />
+                <TaskAssignment
+                  assignee={s.assignee}
+                  weight={s.weight}
+                  doubleDutyHint={doubleDutyHint}
+                />
               </li>
             ))}
           </ul>

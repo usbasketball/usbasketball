@@ -319,6 +319,7 @@
     "caption": "Match duty schedule",
     "other": "Other",
     "noTask": "no task",
+    "doubleDutyHint": "Double duty: this counts as two duties.",
     "refreshed": "Last updated at {when}."
   },
   "Learning": {

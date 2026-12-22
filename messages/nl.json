@@ -319,6 +319,7 @@
     "caption": "Taakschema per wedstrijd",
     "other": "Overig",
     "noTask": "geen taak",
+    "doubleDutyHint": "Dubbele taak: dit telt als twee taken.",
     "refreshed": "Laatst bijgewerkt op {when}."
   },
   "ConfidentialCounsellor": {
