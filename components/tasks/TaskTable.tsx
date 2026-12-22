@@ -66,8 +66,6 @@ export async function TaskTable({
       />
       {showPdf && (
         <DownloadPdfButton
-          title={`${t("title")} ${full.season}`}
-          hallTitle={t("hallDuty")}
           fileName={`takenschema-${full.season.replace(/\W+/g, "-")}-h${full.half}.pdf`}
           label={t("downloadPdf")}
           busyLabel={t("pdfBusy")}

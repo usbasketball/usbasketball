@@ -1,4 +1,10 @@
-import { sortMatches, TASK_COLUMNS, tasksByColumn } from "@/lib/task-grid";
+import {
+  mergeSpans,
+  slotBands,
+  sortMatches,
+  TASK_COLUMNS,
+  tasksByColumn,
+} from "@/lib/task-grid";
 import type { Assignee, TaskSchedule } from "@/lib/task-schedule";
 
 export interface PdfLabels {
@@ -8,47 +14,109 @@ export interface PdfLabels {
   > &
     Record<(typeof TASK_COLUMNS)[number], string>;
   day: (date: string) => string;
+  title: string;
+  /** Scope of the schedule: season and half. */
+  subtitle: string;
+  updated: string | null;
+  downloaded: string;
+  hallTitle: string;
+  /** Small print under the heading. */
+  notes: string[];
 }
 
-export interface PdfData {
+/** A table cell; `rowSpan` is set on the merged date, time and hall-duty cells. */
+export interface PdfCell {
+  text: string;
+  rowSpan?: number;
+  bold?: boolean;
+  /** Darker fill, used for the date. */
+  shade?: boolean;
+}
+
+export interface PdfRow {
+  /** Cells covered by a merged cell above are left out. */
+  cells: PdfCell[];
+  /** Shaded time slot, like the table on the page. */
+  band: boolean;
+  /** Rule above the row: a new day or a new start time. */
+  rule: "day" | "slot" | null;
+}
+
+export interface PdfData extends Pick<
+  PdfLabels,
+  "title" | "subtitle" | "updated" | "downloaded" | "hallTitle" | "notes"
+> {
   head: string[];
-  rows: string[][];
+  rows: PdfRow[];
   /** Hall duty on a day or time without a home match: date, time, who. */
   extra: string[][];
 }
 
-const who = (a: Assignee, weight?: number) =>
-  `${a.short_name}${a.team ? ` · ${a.team}` : ""}${weight === 2 ? " ×2" : ""}`;
+// jsPDF's built-in fonts cannot draw characters outside Latin-1 (Š comes out letter-spaced).
+const latin1 = (s: string) =>
+  s.replace(/[^\u0000-\u00ff]/g, (c) =>
+    c.normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+  );
 
-/** Plain strings for the PDF: always the full schedule, nothing about the viewer. */
+const who = (a: Assignee, weight?: number) =>
+  latin1(
+    `${a.short_name}${a.team ? ` · ${a.team}` : ""}${weight === 2 ? " (×2)" : ""}`,
+  );
+
+/** Plain data for the PDF: always the full schedule, nothing about the viewer. */
 export function buildPdfData(
   schedule: TaskSchedule,
-  { head, day }: PdfLabels,
+  { head, day, ...text }: PdfLabels,
 ): PdfData {
   const matches = sortMatches(schedule.matches);
-  const rows = matches.map((m) => {
+  const spans = mergeSpans(matches);
+  const band = slotBands(spans);
+  // Like the page, the Other column only appears when someone has an other duty.
+  const showOther = matches.some((m) => tasksByColumn(m).other.length > 0);
+  const rows = matches.map((m, i): PdfRow => {
     const { cols, other } = tasksByColumn(m);
     const hall = schedule.hall_slots
       .filter((s) => s.date === m.date && s.start_time === m.start_time)
       .map((s) => who(s.assignee, s.weight));
-    return [
-      m.home_team,
-      m.away_team,
-      day(m.date),
-      m.start_time.slice(0, 5),
-      m.field ?? "",
-      hall.join("\n"),
-      ...TASK_COLUMNS.map((c) =>
-        cols[c]
+    const cells: PdfCell[] = [
+      { text: latin1(m.home_team) },
+      { text: latin1(m.away_team) },
+    ];
+    if (spans.date[i] > 0)
+      cells.push({
+        text: day(m.date),
+        rowSpan: spans.date[i],
+        bold: true,
+        shade: true,
+      });
+    if (spans.slot[i] > 0)
+      cells.push({
+        text: m.start_time.slice(0, 5),
+        rowSpan: spans.slot[i],
+        bold: true,
+      });
+    cells.push({ text: m.field ?? "" });
+    if (spans.slot[i] > 0)
+      cells.push({ text: hall.join("\n"), rowSpan: spans.slot[i] });
+    for (const c of TASK_COLUMNS)
+      cells.push({
+        text: cols[c]
           ? who(cols[c].assignee, cols[c].weight)
           : m.federation_referees && c.startsWith("referee")
             ? "NBB"
             : "",
-      ),
-      other
-        .map((o) => `${o.task_type}: ${who(o.assignee, o.weight)}`)
-        .join("\n"),
-    ];
+      });
+    if (showOther)
+      cells.push({
+        text: other
+          .map((o) => `${o.task_type}: ${who(o.assignee, o.weight)}`)
+          .join("\n"),
+      });
+    return {
+      cells,
+      band: band[i],
+      rule: spans.date[i] > 0 ? "day" : spans.slot[i] > 0 ? "slot" : null,
+    };
   });
   const slots = new Set(matches.map((m) => `${m.date}|${m.start_time}`));
   const extra = schedule.hall_slots
@@ -59,6 +127,7 @@ export function buildPdfData(
       who(s.assignee, s.weight),
     ]);
   return {
+    ...text,
     head: [
       head.home,
       head.away,
@@ -67,7 +136,7 @@ export function buildPdfData(
       head.field,
       head.hallDuty,
       ...TASK_COLUMNS.map((c) => head[c]),
-      head.other,
+      ...(showOther ? [head.other] : []),
     ],
     rows,
     extra,
