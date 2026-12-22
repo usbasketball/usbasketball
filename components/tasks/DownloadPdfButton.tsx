@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import * as Sentry from "@sentry/nextjs";
 import { getTaskPdfData } from "@/lib/actions/task-pdf";
 
 interface Props {
@@ -59,7 +60,8 @@ export function DownloadPdfButton({
         });
       }
       doc.save(fileName);
-    } catch {
+    } catch (e) {
+      Sentry.captureException(e, { tags: { feature: "task-pdf" } });
       setFailed(true);
     } finally {
       setBusy(false);
