@@ -41,5 +41,5 @@ export const getAlvDocuments = cmsRead<AlvDocuments | null>(
 
     return { year: doc.year ?? null, documents };
   },
-  null
+  null,
 );

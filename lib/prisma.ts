@@ -9,10 +9,12 @@ const globalForPrisma = globalThis as unknown as {
   db?: Db;
 };
 
-export const db = globalForPrisma.db ?? postgres<Contract>({
-  contractJson,
-  url: process.env.DATABASE_URL,
-});
+export const db =
+  globalForPrisma.db ??
+  postgres<Contract>({
+    contractJson,
+    url: process.env.DATABASE_URL,
+  });
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.db = db;

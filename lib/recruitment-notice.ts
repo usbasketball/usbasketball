@@ -23,7 +23,9 @@ type RawContent = {
   outro?: string | null;
 };
 
-export function normalizeContent(raw: RawContent | null | undefined): NoticeContent | null {
+export function normalizeContent(
+  raw: RawContent | null | undefined,
+): NoticeContent | null {
   const title = raw?.title?.trim();
   const intro = raw?.intro?.trim();
   if (!title || !intro) return null;
@@ -31,7 +33,10 @@ export function normalizeContent(raw: RawContent | null | undefined): NoticeCont
     title,
     intro,
     spots: (raw?.spots ?? [])
-      .map((s) => ({ label: s.label?.trim() ?? "", text: s.text?.trim() ?? "" }))
+      .map((s) => ({
+        label: s.label?.trim() ?? "",
+        text: s.text?.trim() ?? "",
+      }))
       .filter((s) => s.label && s.text),
     outro: (raw?.outro ?? "")
       .split(/\n\s*\n/)
@@ -46,7 +51,7 @@ export function normalizeContent(raw: RawContent | null | undefined): NoticeCont
  */
 export function pickNotice(
   notice: RecruitmentNotice | null,
-  locale: string
+  locale: string,
 ): NoticeContent | null {
   if (!notice?.enabled) return null;
   return (locale === "nl" ? notice.nl : notice.en) ?? null;
@@ -56,11 +61,14 @@ export const getRecruitmentNotice = cmsRead<RecruitmentNotice | null>(
   "recruitment-notice",
   RECRUITMENT_NOTICE_TAG,
   async (payload) => {
-    const doc = await payload.findGlobal({ slug: "recruitment-notice", depth: 0 });
+    const doc = await payload.findGlobal({
+      slug: "recruitment-notice",
+      depth: 0,
+    });
     const en = normalizeContent(doc.en);
     const nl = normalizeContent(doc.nl);
     if (!en && !nl) return null;
     return { enabled: doc.enabled !== false, en, nl };
   },
-  null
+  null,
 );

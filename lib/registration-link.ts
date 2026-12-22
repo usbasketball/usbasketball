@@ -6,7 +6,7 @@ export function isRegisterPathname(pathname: string): boolean {
   const normalized = pathname.replace(/\/+$/, "") || "/";
   if (normalized === REGISTER_PATH) return true;
   return routing.locales.some(
-    (locale) => normalized === `/${locale}${REGISTER_PATH}`
+    (locale) => normalized === `/${locale}${REGISTER_PATH}`,
   );
 }
 
@@ -24,16 +24,13 @@ function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-function importHmacKey(
-  secret: string,
-  usages: KeyUsage[]
-): Promise<CryptoKey> {
+function importHmacKey(secret: string, usages: KeyUsage[]): Promise<CryptoKey> {
   return crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
-    usages
+    usages,
   );
 }
 
@@ -60,7 +57,7 @@ export async function isRegistrationAccessValid({
       "HMAC",
       key,
       hexToBytes(token),
-      new TextEncoder().encode(expires)
+      new TextEncoder().encode(expires),
     );
   } catch {
     return false;
@@ -70,15 +67,15 @@ export async function isRegistrationAccessValid({
 /** Produces the hex HMAC-SHA256 token for an `expires` value. */
 export async function signRegistrationExpires(
   secret: string,
-  expires: number
+  expires: number,
 ): Promise<string> {
   const key = await importHmacKey(secret, ["sign"]);
   const signature = await crypto.subtle.sign(
     "HMAC",
     key,
-    new TextEncoder().encode(String(expires))
+    new TextEncoder().encode(String(expires)),
   );
   return Array.from(new Uint8Array(signature), (byte) =>
-    byte.toString(16).padStart(2, "0")
+    byte.toString(16).padStart(2, "0"),
   ).join("");
 }

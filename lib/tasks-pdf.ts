@@ -17,5 +17,5 @@ export const getTasksPdf = cmsRead<TasksPdf | null>(
     if (!file) return null;
     return { url: file.url, fileName: file.fileName ?? "takenschema.pdf" };
   },
-  null
+  null,
 );

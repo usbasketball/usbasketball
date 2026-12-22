@@ -39,11 +39,14 @@ async function verifyTurnstile(token: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET;
   if (!secret) return true;
   if (!token || token.length > 2048) {
-    Sentry.captureMessage("Turnstile validation failed: missing or malformed token", {
-      level: "warning",
-      tags: { feature: "interest_form_turnstile" },
-      extra: { tokenLength: token.length, tokenPresent: Boolean(token) },
-    });
+    Sentry.captureMessage(
+      "Turnstile validation failed: missing or malformed token",
+      {
+        level: "warning",
+        tags: { feature: "interest_form_turnstile" },
+        extra: { tokenLength: token.length, tokenPresent: Boolean(token) },
+      },
+    );
     return false;
   }
 
@@ -51,14 +54,17 @@ async function verifyTurnstile(token: string): Promise<boolean> {
     (process.env.TURNSTILE_HOSTNAMES ?? "")
       .split(",")
       .map((hostname) => hostname.trim())
-      .filter(Boolean)
+      .filter(Boolean),
   );
   if (expectedHostnames.size === 0) {
-    Sentry.captureMessage("Turnstile validation failed: hostnames not configured", {
-      level: "warning",
-      tags: { feature: "interest_form_turnstile" },
-      extra: { configuredHostnames: process.env.TURNSTILE_HOSTNAMES ?? "" },
-    });
+    Sentry.captureMessage(
+      "Turnstile validation failed: hostnames not configured",
+      {
+        level: "warning",
+        tags: { feature: "interest_form_turnstile" },
+        extra: { configuredHostnames: process.env.TURNSTILE_HOSTNAMES ?? "" },
+      },
+    );
     return false;
   }
 
@@ -74,7 +80,7 @@ async function verifyTurnstile(token: string): Promise<boolean> {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         signal: AbortSignal.timeout(10_000),
         body,
-      }
+      },
     );
     if (!res.ok) {
       Sentry.captureMessage("Turnstile siteverify failed: request failed", {
@@ -101,16 +107,19 @@ async function verifyTurnstile(token: string): Promise<boolean> {
     expectedHostnames.has(result.hostname ?? "");
 
   if (!isValid) {
-    Sentry.captureMessage("Turnstile validation failure: Cloudflare response did not match expected values", {
-      level: "warning",
-      tags: { feature: "interest_form_turnstile" },
-      extra: {
-        success: result.success,
-        action: result.action,
-        hostname: result.hostname,
-        expectedHostnames: [...expectedHostnames],
+    Sentry.captureMessage(
+      "Turnstile validation failure: Cloudflare response did not match expected values",
+      {
+        level: "warning",
+        tags: { feature: "interest_form_turnstile" },
+        extra: {
+          success: result.success,
+          action: result.action,
+          hostname: result.hostname,
+          expectedHostnames: [...expectedHostnames],
+        },
       },
-    });
+    );
   }
 
   return isValid;
@@ -124,7 +133,7 @@ function isAtLeast18(birthDate: Temporal.PlainDate): boolean {
 
 export async function submitInterest(
   prevState: ActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<ActionState> {
   const locale = String(formData.get("locale") ?? "nl").toLowerCase();
   if (!VALID_LOCALES.has(locale)) {
@@ -132,7 +141,9 @@ export async function submitInterest(
   }
 
   const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const birthDate = String(formData.get("birthDate") ?? "").trim();
   const position = String(formData.get("position") ?? "").trim();
   const interest = String(formData.get("interest") ?? "").trim();
@@ -168,7 +179,7 @@ export async function submitInterest(
   }
 
   const turnstileToken = String(
-    formData.get("cf-turnstile-response") ?? ""
+    formData.get("cf-turnstile-response") ?? "",
   ).trim();
   if (!(await verifyTurnstile(turnstileToken))) {
     return { error: "captcha_failed" };

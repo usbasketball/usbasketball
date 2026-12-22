@@ -34,5 +34,5 @@ export const getAlvNotes = cmsRead<AlvNote[]>(
       ];
     });
   },
-  []
+  [],
 );

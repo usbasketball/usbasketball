@@ -83,3 +83,35 @@ export function isMine(
 ): boolean {
   return userRef !== null && assignee.member_ref === userRef;
 }
+
+/** Keeps the duties whose assignee matches `q` (name, case-insensitive) and, with `mine`, is the member. A match stays when one of its tasks or its hall slot does. */
+export function filterSchedule(
+  schedule: TaskSchedule,
+  { q, mine }: { q: string; mine: boolean },
+  userRef: string | null,
+): TaskSchedule {
+  const needle = q.trim().toLowerCase();
+  const ok = (a: { short_name: string; member_ref?: string | null }) =>
+    a.short_name.toLowerCase().includes(needle) &&
+    (!mine || isMine(a, userRef));
+  if (!needle && !mine) return schedule;
+  const hall_slots = schedule.hall_slots.filter((s) => ok(s.assignee));
+  const slots = new Set(hall_slots.map((s) => `${s.date}|${s.start_time}`));
+  return {
+    ...schedule,
+    hall_slots,
+    matches: schedule.matches.filter(
+      (m) =>
+        m.tasks.some((t) => ok(t.assignee)) ||
+        slots.has(`${m.date}|${m.start_time}`),
+    ),
+  };
+}
+
+/** Query string for the /tasks filters (no leading "?"); empty when no filter is set. */
+export function filterQuery(q: string, mine: boolean): string {
+  const p = new URLSearchParams();
+  if (q.trim()) p.set("q", q.trim());
+  if (mine) p.set("mine", "1");
+  return p.toString();
+}

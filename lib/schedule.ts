@@ -38,5 +38,5 @@ export const getTrainingSchedule = cmsRead<TrainingSchedule | null>(
       fridayLastUpdatedAt: parseDate(doc.fridayLastUpdatedAt),
     };
   },
-  null
+  null,
 );

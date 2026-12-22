@@ -1,6 +1,10 @@
 import { Resend } from "resend";
 
-import { getRecruitmentNotice, pickNotice, type NoticeContent } from "@/lib/recruitment-notice";
+import {
+  getRecruitmentNotice,
+  pickNotice,
+  type NoticeContent,
+} from "@/lib/recruitment-notice";
 import { siteConfig } from "@/lib/site";
 
 const fromAddress =
@@ -99,7 +103,7 @@ function escapeHtml(value: string): string {
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;",
-      })[c] ?? c
+      })[c] ?? c,
   );
 }
 
@@ -112,16 +116,22 @@ function summaryHtml(data: InterestSubmissionData): string {
   const L = labels[locale];
   const birthDate = new Intl.DateTimeFormat(
     locale === "nl" ? "nl-NL" : "en-GB",
-    { dateStyle: "long" }
+    { dateStyle: "long" },
   ).format(data.birthDate);
 
   const rows: Array<[string, string]> = [
     [L.name, escapeHtml(data.name)],
     [L.lastLevel, escapeHtml(data.lastLevel ?? "—")],
-    [L.position, positionLabels[locale][data.position] ?? escapeHtml(data.position)],
+    [
+      L.position,
+      positionLabels[locale][data.position] ?? escapeHtml(data.position),
+    ],
     [L.birthDate, birthDate],
     [L.lastSeason, escapeHtml(data.lastSeason ?? "—")],
-    [L.interest, interestLabels[locale][data.interest] ?? escapeHtml(data.interest)],
+    [
+      L.interest,
+      interestLabels[locale][data.interest] ?? escapeHtml(data.interest),
+    ],
     [L.email, escapeHtml(data.email)],
     [L.gender, genderLabels[locale][data.gender] ?? escapeHtml(data.gender)],
     [L.background, escapeHtml(data.background ?? "—")],
@@ -130,7 +140,7 @@ function summaryHtml(data: InterestSubmissionData): string {
   return rows
     .map(
       ([label, value]) =>
-        `<p style="margin:0 0 8px"><strong>${label}:</strong> ${value}</p>`
+        `<p style="margin:0 0 8px"><strong>${label}:</strong> ${value}</p>`,
     )
     .join("");
 }
@@ -150,7 +160,10 @@ function wrapper(inner: string): string {
 function noticeHtml(notice: NoticeContent): string {
   const spots = notice.spots.length
     ? `<ul style="margin:8px 0 16px 20px;padding:0;">${notice.spots
-        .map((s) => `<li><strong>${escapeHtml(s.label)}:</strong> ${escapeHtml(s.text)}</li>`)
+        .map(
+          (s) =>
+            `<li><strong>${escapeHtml(s.label)}:</strong> ${escapeHtml(s.text)}</li>`,
+        )
         .join("")}</ul>`
     : "";
   return `<p><strong>${escapeHtml(notice.title)}</strong><br />${escapeHtml(notice.intro)}</p>${spots}${notice.outro
@@ -159,7 +172,7 @@ function noticeHtml(notice: NoticeContent): string {
 }
 
 export async function sendInterestConfirmation(
-  data: InterestSubmissionData
+  data: InterestSubmissionData,
 ): Promise<void> {
   const locale = toLocale(data);
   const isNl = locale === "nl";
@@ -170,8 +183,7 @@ export async function sendInterestConfirmation(
        <p>Bedankt voor je interesse in U.S. Basketbal! We hebben je aanmelding ontvangen.</p>`
     : `<p>Hi ${escapeHtml(data.name)},</p>
        <p>Thanks for your interest in US Basketball! We have received your submission.</p>`;
-  const notice =
-    cms ? noticeHtml(cms) : "";
+  const notice = cms ? noticeHtml(cms) : "";
   const intro = `${greeting}${notice}`;
 
   const outro = isNl
@@ -185,7 +197,9 @@ export async function sendInterestConfirmation(
     subject: isNl
       ? "Interesseformulier ontvangen — U.S. Basketbal"
       : "We received your interest form — US Basketball",
-    html: wrapper(`${intro}${outro}<p><strong>${isNl ? "Jouw aanmelding" : "Your submission"}</strong></p>${summaryHtml(data)}`),
+    html: wrapper(
+      `${intro}${outro}<p><strong>${isNl ? "Jouw aanmelding" : "Your submission"}</strong></p>${summaryHtml(data)}`,
+    ),
   });
 
   if (error) {
@@ -194,7 +208,7 @@ export async function sendInterestConfirmation(
 }
 
 export async function sendInterestNotification(
-  data: InterestSubmissionData
+  data: InterestSubmissionData,
 ): Promise<void> {
   const locale = toLocale(data);
   const isNl = locale === "nl";
@@ -215,7 +229,7 @@ export async function sendInterestNotification(
       `${intro}${summaryHtml(data)}
        <p style="margin-top:16px;font-size:12px;color:#6f6f6f;">
          ${isNl ? "Reageren kan direct via 'Antwoorden' (adres van de aanmelder is ingesteld)." : "You can reply directly (the applicant's address is set as reply-to)."}
-       </p>`
+       </p>`,
     ),
   });
 

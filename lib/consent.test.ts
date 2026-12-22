@@ -23,8 +23,12 @@ describe("parseConsent", () => {
   it("treats malformed, legacy or wrong-version values as 'ask again'", () => {
     expect(parseConsent("yes")).toBeNull();
     expect(parseConsent("{not json")).toBeNull();
-    expect(parseConsent(encodeURIComponent('{"v":0,"analytics":true}'))).toBeNull();
-    expect(parseConsent(encodeURIComponent('{"v":1,"analytics":"yes"}'))).toBeNull();
+    expect(
+      parseConsent(encodeURIComponent('{"v":0,"analytics":true}')),
+    ).toBeNull();
+    expect(
+      parseConsent(encodeURIComponent('{"v":1,"analytics":"yes"}')),
+    ).toBeNull();
     expect(parseConsent(encodeURIComponent('{"v":1}'))).toBeNull();
     expect(parseConsent(encodeURIComponent("null"))).toBeNull();
   });

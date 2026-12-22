@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { isMine, mergeSpans, sortMatches, tasksByColumn } from "./task-grid";
+import {
+  filterQuery,
+  filterSchedule,
+  isMine,
+  mergeSpans,
+  sortMatches,
+  tasksByColumn,
+} from "./task-grid";
 
 const a = (short_name: string) => ({ short_name, team: null });
 const match = (tasks: [string, string][]) => ({
@@ -77,5 +84,74 @@ describe("isMine", () => {
   it("never matches when the member has no ref", () => {
     expect(isMine({ member_ref: null }, null)).toBe(false);
     expect(isMine({}, null)).toBe(false);
+  });
+});
+
+describe("filterSchedule", () => {
+  const who = (short_name: string, member_ref: string | null = null) => ({
+    short_name,
+    team: null,
+    member_ref,
+  });
+  const match = (start_time: string, ...tasks: [string, string | null][]) => ({
+    date: "2026-01-10",
+    start_time,
+    home_team: "A",
+    away_team: "B",
+    field: null,
+    tasks: tasks.map(([n, r]) => ({
+      task_type: "Scorer",
+      assignee: who(n, r),
+    })),
+  });
+  const schedule = {
+    season: "s",
+    half: 1,
+    fetched_at: null,
+    matches: [
+      match("10:00:00", ["Sam", "me"]),
+      match("12:00:00", ["Kim", null]),
+    ],
+    hall_slots: [
+      { date: "2026-01-10", start_time: "12:00:00", assignee: who("Hal") },
+      {
+        date: "2026-02-01",
+        start_time: "09:00:00",
+        assignee: who("Hans", "me"),
+      },
+    ],
+  };
+
+  it("returns the schedule untouched without filters", () => {
+    expect(filterSchedule(schedule, { q: " ", mine: false }, null)).toBe(
+      schedule,
+    );
+  });
+
+  it("matches names case-insensitively, via tasks or hall duty", () => {
+    const byTask = filterSchedule(schedule, { q: "SAM", mine: false }, null);
+    expect(byTask.matches).toHaveLength(1);
+    expect(byTask.hall_slots).toHaveLength(0);
+    const byHall = filterSchedule(schedule, { q: "hal", mine: false }, null);
+    expect(byHall.matches.map((m) => m.start_time)).toEqual(["12:00:00"]);
+    expect(byHall.hall_slots).toHaveLength(2 - 1);
+  });
+
+  it("keeps only own duties with mine, and nothing without a user ref", () => {
+    const own = filterSchedule(schedule, { q: "", mine: true }, "me");
+    expect(own.matches).toHaveLength(1);
+    expect(own.hall_slots.map((s) => s.assignee.short_name)).toEqual(["Hans"]);
+    const none = filterSchedule(schedule, { q: "", mine: true }, null);
+    expect(none.matches).toHaveLength(0);
+    expect(none.hall_slots).toHaveLength(0);
+  });
+});
+
+describe("filterQuery", () => {
+  it("builds the /tasks query string", () => {
+    expect(filterQuery("", false)).toBe("");
+    expect(filterQuery("  ", false)).toBe("");
+    expect(filterQuery(" kim ", true)).toBe("q=kim&mine=1");
+    expect(filterQuery("", true)).toBe("mine=1");
   });
 });

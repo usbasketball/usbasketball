@@ -6,7 +6,9 @@ vi.mock("next/cache", () => ({
 }));
 vi.mock("@payload-config", () => ({ default: {} }));
 const getPayload = vi.fn();
-vi.mock("payload", () => ({ getPayload: (...args: unknown[]) => getPayload(...args) }));
+vi.mock("payload", () => ({
+  getPayload: (...args: unknown[]) => getPayload(...args),
+}));
 
 import { cmsRead, payloadEnabled, toFile } from "./payload";
 

@@ -319,6 +319,17 @@
     "caption": "Taakschema per wedstrijd",
     "other": "Overig",
     "noTask": "geen taak",
+    "doubleDutyHint": "Dubbele taak: dit telt als twee taken.",
+    "onlyMineUnavailable": "Log in met een geverifieerd e-mailadres om je eigen taken te zien.",
+    "updating": "Bijwerken…",
+    "pdfBusy": "Genereren…",
+    "pdfError": "PDF maken is mislukt. Probeer het opnieuw.",
+    "clearFilters": "Filters wissen",
+    "searchLabel": "Zoeken op naam",
+    "searchPlaceholder": "Zoek op naam…",
+    "onlyMine": "Alleen mijn taken",
+    "noMatches": "Geen taken gevonden met deze filters.",
+    "downloadPdf": "Download PDF",
     "refreshed": "Laatst bijgewerkt op {when}."
   },
   "ConfidentialCounsellor": {

@@ -10,6 +10,7 @@ import { getTasksPdf } from "@/lib/tasks-pdf";
 
 type Props = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ q?: string | string[]; mine?: string | string[] }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -25,8 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function TasksPage({ params }: Props) {
+export default async function TasksPage({ params, searchParams }: Props) {
   const { locale } = await params;
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q : "";
   const t = await getTranslations({ locale, namespace: "Tasks" });
 
   const session = authEnabled() ? await auth0.getSession() : null;
@@ -58,7 +61,12 @@ export default async function TasksPage({ params }: Props) {
       </p>
 
       {schedule ? (
-        <TaskTable schedule={schedule} mine={mine} />
+        <TaskTable
+          schedule={schedule}
+          userRef={mine}
+          query={q}
+          onlyMine={sp.mine === "1"}
+        />
       ) : !pdf ? (
         <p className="mt-12 border border-line bg-paper p-8 text-center text-ink-muted">
           {t("empty")}

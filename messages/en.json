@@ -319,6 +319,17 @@
     "caption": "Match duty schedule",
     "other": "Other",
     "noTask": "no task",
+    "doubleDutyHint": "Double duty: this counts as two duties.",
+    "onlyMineUnavailable": "Sign in with a verified email to see your own duties.",
+    "updating": "Updating…",
+    "pdfBusy": "Generating…",
+    "pdfError": "Could not create the PDF. Try again.",
+    "clearFilters": "Clear filters",
+    "searchLabel": "Search by name",
+    "searchPlaceholder": "Search by name…",
+    "onlyMine": "Only my duties",
+    "noMatches": "No duties match your filters.",
+    "downloadPdf": "Download PDF",
     "refreshed": "Last updated at {when}."
   },
   "Learning": {

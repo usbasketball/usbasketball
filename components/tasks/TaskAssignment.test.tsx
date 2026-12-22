@@ -21,9 +21,19 @@ describe("TaskAssignment", () => {
     expect(html).not.toContain("·");
   });
 
-  it("shows ×N only for a weight above 1", () => {
-    expect(render({ assignee: sam, weight: 2 })).toContain("×2");
+  it("shows ×2 with a tooltip only for a double duty", () => {
+    const html = render({ assignee: sam, weight: 2, doubleDutyHint: "Twice" });
+    expect(html).toContain("×2");
+    expect(html).toContain('title="Twice"');
     expect(render({ assignee: sam, weight: 1 })).not.toContain("×");
+    expect(render({ assignee: sam, weight: 3 })).not.toContain("×");
     expect(render({ assignee: sam })).not.toContain("×");
+  });
+
+  it("emphasises the part of the name that matches the search", () => {
+    const html = render({ assignee: sam, match: "a" });
+    expect(html).toContain("<mark");
+    expect(html).toContain(">a</mark>");
+    expect(render({ assignee: sam, match: "zz" })).not.toContain("<mark");
   });
 });
