@@ -11,7 +11,7 @@ function DoubleDutyBadge({ hint }: { hint?: string }) {
   return (
     <span
       title={hint}
-      className="ml-1.5 border border-accent px-1.5 py-0.5 text-xs font-semibold leading-none text-accent"
+      className="ml-1.5 cursor-pointer border border-accent px-1.5 py-0.5 text-xs font-semibold leading-none text-accent"
     >
       ×2
     </span>
