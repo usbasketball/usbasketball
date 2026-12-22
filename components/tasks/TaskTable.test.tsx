@@ -8,6 +8,9 @@ vi.mock("next-intl/server", () => ({
   }),
 }));
 
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+}));
 vi.mock("./TaskFilters", () => ({ TaskFilters: () => null }));
 vi.mock("./DownloadPdfButton", () => ({ DownloadPdfButton: () => null }));
 
@@ -48,7 +51,8 @@ const render = async (
   schedule: TaskSchedule,
   mine: string | null = null,
   extra: { query?: string; onlyMine?: boolean } = {},
-) => renderToStaticMarkup(await TaskTable({ schedule, userRef: mine, ...extra }));
+) =>
+  renderToStaticMarkup(await TaskTable({ schedule, userRef: mine, ...extra }));
 
 describe("TaskTable", () => {
   it("shows the empty message without matches or hall duty", async () => {

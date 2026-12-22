@@ -6,7 +6,7 @@ const OG_IMAGE = "/images/hero.jpg";
 
 export function localizedAlternates(
   pathname: string,
-  locale: string
+  locale: string,
 ): NonNullable<Metadata["alternates"]> {
   const base = pathname === "/" ? "" : pathname;
   const languages: Record<string, string> = {

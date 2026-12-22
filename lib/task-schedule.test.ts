@@ -17,7 +17,11 @@ const valid = {
   fetched_at: null,
   matches: [],
   hall_slots: [
-    { date: "2027-01-09", start_time: "13:00", assignee: { short_name: "Alex V", team: null } },
+    {
+      date: "2027-01-09",
+      start_time: "13:00",
+      assignee: { short_name: "Alex V", team: null },
+    },
   ],
 };
 const json = (body: unknown, status = 200) =>
@@ -45,20 +49,24 @@ describe("getTaskSchedule", () => {
     const fetchMock = vi.fn(async (url: string) =>
       url.includes("/oauth/token")
         ? json({ access_token: "tok", expires_in: 3600 })
-        : json(valid)
+        : json(valid),
     );
     vi.stubGlobal("fetch", fetchMock);
     const { getTaskSchedule } = await import("./task-schedule");
     expect(await getTaskSchedule()).toEqual(valid);
     await getTaskSchedule();
-    const tokenCalls = fetchMock.mock.calls.filter(([u]) => u.includes("/oauth/token"));
+    const tokenCalls = fetchMock.mock.calls.filter(([u]) =>
+      u.includes("/oauth/token"),
+    );
     expect(tokenCalls).toHaveLength(1);
   });
 
   it("is null on an invalid payload or non-2xx", async () => {
     const respond = vi.fn();
     vi.stubGlobal("fetch", async (url: string) =>
-      url.includes("/oauth/token") ? json({ access_token: "t", expires_in: 3600 }) : respond()
+      url.includes("/oauth/token")
+        ? json({ access_token: "t", expires_in: 3600 })
+        : respond(),
     );
     const { getTaskSchedule } = await import("./task-schedule");
     respond.mockReturnValueOnce(json({ season: "x" }));
@@ -70,7 +78,9 @@ describe("getTaskSchedule", () => {
   it("keeps the last good value when a later call fails", async () => {
     const respond = vi.fn();
     vi.stubGlobal("fetch", async (url: string) =>
-      url.includes("/oauth/token") ? json({ access_token: "t", expires_in: 3600 }) : respond()
+      url.includes("/oauth/token")
+        ? json({ access_token: "t", expires_in: 3600 })
+        : respond(),
     );
     const { getTaskSchedule } = await import("./task-schedule");
     respond.mockReturnValueOnce(json(valid));
@@ -90,7 +100,9 @@ describe("memberRef", () => {
     process.env.TASK_SCHEDULE_REF_SECRET = "s";
     const { memberRef } = await import("./task-schedule");
     const { createHmac } = await import("node:crypto");
-    const want = createHmac("sha256", "s").update("member-ref:a@b.nl").digest("hex");
+    const want = createHmac("sha256", "s")
+      .update("member-ref:a@b.nl")
+      .digest("hex");
     expect(memberRef("  A@B.nl ")).toBe(want);
     delete process.env.TASK_SCHEDULE_REF_SECRET;
   });

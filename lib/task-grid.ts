@@ -107,3 +107,11 @@ export function filterSchedule(
     ),
   };
 }
+
+/** Query string for the /tasks filters (no leading "?"); empty when no filter is set. */
+export function filterQuery(q: string, mine: boolean): string {
+  const p = new URLSearchParams();
+  if (q.trim()) p.set("q", q.trim());
+  if (mine) p.set("mine", "1");
+  return p.toString();
+}

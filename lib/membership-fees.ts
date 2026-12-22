@@ -26,12 +26,12 @@ export const getMembershipFees = cmsRead<MembershipFees | null>(
     }
     return {
       competition: (doc.competition ?? []).sort(
-        (a, b) => b.trainsPerWeek - a.trainsPerWeek
+        (a, b) => b.trainsPerWeek - a.trainsPerWeek,
       ),
       recreationalAmount,
       studentDiscountPercent,
       cancellationFee,
     };
   },
-  null
+  null,
 );

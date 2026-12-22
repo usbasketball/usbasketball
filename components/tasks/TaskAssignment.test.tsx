@@ -29,4 +29,11 @@ describe("TaskAssignment", () => {
     expect(render({ assignee: sam, weight: 3 })).not.toContain("×");
     expect(render({ assignee: sam })).not.toContain("×");
   });
+
+  it("emphasises the part of the name that matches the search", () => {
+    const html = render({ assignee: sam, match: "a" });
+    expect(html).toContain("<mark");
+    expect(html).toContain(">a</mark>");
+    expect(render({ assignee: sam, match: "zz" })).not.toContain("<mark");
+  });
 });

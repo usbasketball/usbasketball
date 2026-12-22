@@ -4,7 +4,12 @@ vi.mock("@/lib/payload", () => ({ cmsRead: () => async () => null }));
 
 import { normalizeContent, pickNotice } from "./recruitment-notice";
 
-const content = { title: "T", intro: "I", spots: [{ label: "Men", text: "H1" }], outro: ["O"] };
+const content = {
+  title: "T",
+  intro: "I",
+  spots: [{ label: "Men", text: "H1" }],
+  outro: ["O"],
+};
 
 describe("normalizeContent", () => {
   it("returns null without a title or intro", () => {
@@ -17,24 +22,38 @@ describe("normalizeContent", () => {
       normalizeContent({
         title: " T ",
         intro: "I",
-        spots: [{ label: "Men", text: "H1" }, { label: "", text: "x" }],
+        spots: [
+          { label: "Men", text: "H1" },
+          { label: "", text: "x" },
+        ],
         outro: "a\n\nb",
-      })
-    ).toEqual({ title: "T", intro: "I", spots: [{ label: "Men", text: "H1" }], outro: ["a", "b"] });
+      }),
+    ).toEqual({
+      title: "T",
+      intro: "I",
+      spots: [{ label: "Men", text: "H1" }],
+      outro: ["a", "b"],
+    });
   });
 });
 
 describe("pickNotice", () => {
   it("returns null without CMS content", () => {
     expect(pickNotice(null, "en")).toBeNull();
-    expect(pickNotice({ enabled: true, en: content, nl: null }, "nl")).toBeNull();
+    expect(
+      pickNotice({ enabled: true, en: content, nl: null }, "nl"),
+    ).toBeNull();
   });
 
   it("hides (null) when disabled", () => {
-    expect(pickNotice({ enabled: false, en: content, nl: content }, "en")).toBeNull();
+    expect(
+      pickNotice({ enabled: false, en: content, nl: content }, "en"),
+    ).toBeNull();
   });
 
   it("picks the locale", () => {
-    expect(pickNotice({ enabled: true, en: content, nl: null }, "en")).toBe(content);
+    expect(pickNotice({ enabled: true, en: content, nl: null }, "en")).toBe(
+      content,
+    );
   });
 });

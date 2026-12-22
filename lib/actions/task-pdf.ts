@@ -1,0 +1,39 @@
+"use server";
+
+import { getFormatter, getTranslations } from "next-intl/server";
+import { auth0, authEnabled } from "@/lib/auth";
+import { TASK_COLUMNS } from "@/lib/task-grid";
+import { buildPdfData, type PdfData, type PdfLabels } from "@/lib/task-pdf";
+import { getTaskSchedule } from "@/lib/task-schedule";
+
+/** The full, neutral schedule for the PDF; built on click so it stays out of the page payload. Null when unavailable. */
+export async function getTaskPdfData(): Promise<PdfData | null> {
+  const session = authEnabled() ? await auth0.getSession() : null;
+  if (!session) return null;
+  const schedule = await getTaskSchedule();
+  if (!schedule) return null;
+
+  const t = await getTranslations("Tasks");
+  const format = await getFormatter();
+  const keys = [
+    "home",
+    "away",
+    "date",
+    "time",
+    "field",
+    "hallDuty",
+    "other",
+    ...TASK_COLUMNS,
+  ] as const;
+  return buildPdfData(schedule, {
+    day: (d) =>
+      format.dateTime(new Date(`${d}T12:00:00Z`), {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "Europe/Amsterdam",
+      }),
+    head: Object.fromEntries(keys.map((k) => [k, t(k)])) as PdfLabels["head"],
+  });
+}

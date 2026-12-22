@@ -24,12 +24,12 @@ export function cmsRead<T>(
   key: string,
   tag: string,
   read: (payload: Payload) => Promise<T>,
-  empty: T
+  empty: T,
 ): () => Promise<T> {
   const cached = unstable_cache(
     async () => read(await getPayloadClient()),
     [key],
-    { tags: [tag] }
+    { tags: [tag] },
   );
 
   return async () => {
@@ -45,7 +45,7 @@ export function cmsRead<T>(
 
 /** Resolves a populated upload relation to a usable file, or null. */
 export function toFile(
-  value: unknown
+  value: unknown,
 ): { url: string; fileName: string | null } | null {
   if (!value || typeof value !== "object") return null;
   const media = value as { url?: unknown; filename?: unknown };

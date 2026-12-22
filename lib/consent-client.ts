@@ -1,4 +1,8 @@
-import { CONSENT_COOKIE, parseConsent, type ConsentCategory } from "@/lib/consent";
+import {
+  CONSENT_COOKIE,
+  parseConsent,
+  type ConsentCategory,
+} from "@/lib/consent";
 
 /**
  * Reads the consent cookie straight from `document.cookie`. For code that runs

@@ -19,7 +19,7 @@ describe("isRegistrationAccessValid", () => {
     const token = await signRegistrationExpires(SECRET, Number(expires));
 
     expect(
-      await isRegistrationAccessValid({ secret: SECRET, expires, token })
+      await isRegistrationAccessValid({ secret: SECRET, expires, token }),
     ).toBe(true);
   });
 
@@ -28,16 +28,19 @@ describe("isRegistrationAccessValid", () => {
     const token = createHmac("sha256", SECRET).update(expires).digest("hex");
 
     expect(
-      await isRegistrationAccessValid({ secret: SECRET, expires, token })
+      await isRegistrationAccessValid({ secret: SECRET, expires, token }),
     ).toBe(true);
   });
 
   it("rejects a wrong secret", async () => {
     const expires = String(expiresInSeconds(HOURS * 3600));
-    const token = await signRegistrationExpires("other-secret", Number(expires));
+    const token = await signRegistrationExpires(
+      "other-secret",
+      Number(expires),
+    );
 
     expect(
-      await isRegistrationAccessValid({ secret: SECRET, expires, token })
+      await isRegistrationAccessValid({ secret: SECRET, expires, token }),
     ).toBe(false);
   });
 
@@ -47,7 +50,11 @@ describe("isRegistrationAccessValid", () => {
     const tampered = String(expiresInSeconds(HOURS * 3600 + 1));
 
     expect(
-      await isRegistrationAccessValid({ secret: SECRET, expires: tampered, token })
+      await isRegistrationAccessValid({
+        secret: SECRET,
+        expires: tampered,
+        token,
+      }),
     ).toBe(false);
   });
 
@@ -56,7 +63,7 @@ describe("isRegistrationAccessValid", () => {
     const token = await signRegistrationExpires(SECRET, Number(expires));
 
     expect(
-      await isRegistrationAccessValid({ secret: SECRET, expires, token })
+      await isRegistrationAccessValid({ secret: SECRET, expires, token }),
     ).toBe(false);
   });
 
@@ -65,13 +72,13 @@ describe("isRegistrationAccessValid", () => {
     const token = await signRegistrationExpires(SECRET, Number(expires));
 
     await expect(
-      isRegistrationAccessValid({ secret: undefined, expires, token })
+      isRegistrationAccessValid({ secret: undefined, expires, token }),
     ).resolves.toBe(false);
     await expect(
-      isRegistrationAccessValid({ secret: SECRET, expires: null, token })
+      isRegistrationAccessValid({ secret: SECRET, expires: null, token }),
     ).resolves.toBe(false);
     await expect(
-      isRegistrationAccessValid({ secret: SECRET, expires, token: "" })
+      isRegistrationAccessValid({ secret: SECRET, expires, token: "" }),
     ).resolves.toBe(false);
   });
 
@@ -83,10 +90,10 @@ describe("isRegistrationAccessValid", () => {
         secret: SECRET,
         expires,
         token: "not-hex-at-all",
-      })
+      }),
     ).resolves.toBe(false);
     await expect(
-      isRegistrationAccessValid({ secret: SECRET, expires, token: "abc" })
+      isRegistrationAccessValid({ secret: SECRET, expires, token: "abc" }),
     ).resolves.toBe(false);
   });
 });

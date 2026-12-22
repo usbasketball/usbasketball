@@ -8,7 +8,7 @@ import {
   isMine,
   filterSchedule,
 } from "@/lib/task-grid";
-import { buildPdfData } from "@/lib/task-pdf";
+import { Link } from "@/i18n/navigation";
 import { DownloadPdfButton } from "@/components/tasks/DownloadPdfButton";
 import { TaskFilters } from "@/components/tasks/TaskFilters";
 import { TaskAssignment } from "@/components/tasks/TaskAssignment";
@@ -55,21 +55,6 @@ export async function TaskTable({
     { q: query, mine: onlyMine && userRef !== null },
     userRef,
   );
-  const pdf = buildPdfData(full, {
-    day,
-    head: Object.fromEntries(
-      [
-        "home",
-        "away",
-        "date",
-        "time",
-        "field",
-        "hallDuty",
-        "other",
-        ...TASK_COLUMNS,
-      ].map((k) => [k, t(k as "home")]),
-    ) as Parameters<typeof buildPdfData>[1]["head"],
-  });
   const toolbar = (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <TaskFilters
@@ -78,11 +63,12 @@ export async function TaskTable({
         canFilterMine={userRef !== null}
       />
       <DownloadPdfButton
-        data={pdf}
         title={`${t("title")} ${full.season}`}
         hallTitle={t("hallDuty")}
         fileName={`takenschema-${full.season.replace(/\W+/g, "-")}-h${full.half}.pdf`}
         label={t("downloadPdf")}
+        busyLabel={t("pdfBusy")}
+        errorLabel={t("pdfError")}
       />
     </div>
   );
@@ -92,7 +78,10 @@ export async function TaskTable({
       <div className="mt-8">
         {toolbar}
         <p className="mt-8 border border-line bg-paper p-8 text-center text-ink-muted">
-          {t("noMatches")}
+          {t("noMatches")}{" "}
+          <Link href="/tasks" className="underline hover:text-ink">
+            {t("clearFilters")}
+          </Link>
         </p>
       </div>
     );
@@ -196,6 +185,7 @@ export async function TaskTable({
                                 assignee={s.assignee}
                                 weight={s.weight}
                                 doubleDutyHint={doubleDutyHint}
+                                match={query}
                               />
                             </div>
                           ))
@@ -212,6 +202,7 @@ export async function TaskTable({
                           assignee={cols[c].assignee}
                           weight={cols[c].weight}
                           doubleDutyHint={doubleDutyHint}
+                          match={query}
                         />
                       ) : m.federation_referees && c.startsWith("referee") ? (
                         <span className="text-ink-muted">NBB</span>
@@ -234,6 +225,7 @@ export async function TaskTable({
                                 assignee={o.assignee}
                                 weight={o.weight}
                                 doubleDutyHint={doubleDutyHint}
+                                match={query}
                               />
                             </div>
                           ))
@@ -265,6 +257,7 @@ export async function TaskTable({
                   assignee={s.assignee}
                   weight={s.weight}
                   doubleDutyHint={doubleDutyHint}
+                  match={query}
                 />
               </li>
             ))}

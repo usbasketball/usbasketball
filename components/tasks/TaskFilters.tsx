@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { filterQuery } from "@/lib/task-grid";
 
 interface Props {
   query: string;
@@ -14,14 +15,21 @@ export function TaskFilters({ query, onlyMine, canFilterMine }: Props) {
   const t = useTranslations("Tasks");
   const router = useRouter();
   const pathname = usePathname();
+  const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(query);
+  const [seen, setSeen] = useState(query);
+
+  // The URL changed from outside (back/forward, shared link): show it.
+  if (query !== seen) {
+    setSeen(query);
+    if (query !== q.trim()) setQ(query);
+  }
 
   const go = (nextQ: string, nextMine: boolean) => {
-    const p = new URLSearchParams();
-    if (nextQ.trim()) p.set("q", nextQ.trim());
-    if (nextMine) p.set("mine", "1");
-    const qs = p.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const qs = filterQuery(nextQ, nextMine);
+    startTransition(() =>
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }),
+    );
   };
 
   // Debounce typing; skip when the URL already holds the value.
@@ -33,7 +41,7 @@ export function TaskFilters({ query, onlyMine, canFilterMine }: Props) {
   }, [q]);
 
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4" aria-busy={pending}>
       <input
         type="search"
         value={q}
@@ -42,16 +50,21 @@ export function TaskFilters({ query, onlyMine, canFilterMine }: Props) {
         placeholder={t("searchPlaceholder")}
         className="w-64 border border-line bg-white px-3 py-2 text-sm text-ink"
       />
-      {canFilterMine && (
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
-          <input
-            type="checkbox"
-            checked={onlyMine}
-            onChange={(e) => go(q, e.target.checked)}
-          />
-          {t("onlyMine")}
-        </label>
-      )}
+      <label
+        className={`flex items-center gap-2 text-sm ${canFilterMine ? "cursor-pointer text-ink" : "text-ink-muted"}`}
+        title={canFilterMine ? undefined : t("onlyMineUnavailable")}
+      >
+        <input
+          type="checkbox"
+          checked={onlyMine}
+          disabled={!canFilterMine}
+          onChange={(e) => go(q, e.target.checked)}
+        />
+        {t("onlyMine")}
+      </label>
+      <span role="status" className="text-xs text-ink-muted">
+        {pending ? t("updating") : ""}
+      </span>
     </div>
   );
 }

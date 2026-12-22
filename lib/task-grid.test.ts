@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  filterQuery,
   filterSchedule,
   isMine,
   mergeSpans,
@@ -143,5 +144,14 @@ describe("filterSchedule", () => {
     const none = filterSchedule(schedule, { q: "", mine: true }, null);
     expect(none.matches).toHaveLength(0);
     expect(none.hall_slots).toHaveLength(0);
+  });
+});
+
+describe("filterQuery", () => {
+  it("builds the /tasks query string", () => {
+    expect(filterQuery("", false)).toBe("");
+    expect(filterQuery("  ", false)).toBe("");
+    expect(filterQuery(" kim ", true)).toBe("q=kim&mine=1");
+    expect(filterQuery("", true)).toBe("mine=1");
   });
 });

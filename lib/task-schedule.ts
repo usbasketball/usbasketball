@@ -39,9 +39,7 @@ const schema = z.object({
       field: z.string().nullable(),
       // NBB appoints the referees; not sent by older servers.
       federation_referees: z.boolean().optional(),
-      tasks: z.array(
-        z.object({ task_type: z.string(), weight, assignee }),
-      ),
+      tasks: z.array(z.object({ task_type: z.string(), weight, assignee })),
     }),
   ),
   hall_slots: z.array(hallSlot),
