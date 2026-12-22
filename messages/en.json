@@ -320,6 +320,11 @@
     "other": "Other",
     "noTask": "no task",
     "doubleDutyHint": "Double duty: this counts as two duties.",
+    "searchLabel": "Search by name",
+    "searchPlaceholder": "Search by name…",
+    "onlyMine": "Only my duties",
+    "noMatches": "No duties match your filters.",
+    "downloadPdf": "Download PDF",
     "refreshed": "Last updated at {when}."
   },
   "Learning": {

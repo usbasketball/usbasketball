@@ -6,7 +6,11 @@ import {
   TASK_COLUMNS,
   tasksByColumn,
   isMine,
+  filterSchedule,
 } from "@/lib/task-grid";
+import { buildPdfData } from "@/lib/task-pdf";
+import { DownloadPdfButton } from "@/components/tasks/DownloadPdfButton";
+import { TaskFilters } from "@/components/tasks/TaskFilters";
 import { TaskAssignment } from "@/components/tasks/TaskAssignment";
 import type { TaskSchedule, HallSlot } from "@/lib/task-schedule";
 
@@ -15,10 +19,17 @@ const MINE = "bg-amber-100";
 
 interface TaskTableProps {
   schedule: TaskSchedule;
-  mine: string | null;
+  userRef: string | null;
+  query?: string;
+  onlyMine?: boolean;
 }
 
-export async function TaskTable({ schedule, mine }: TaskTableProps) {
+export async function TaskTable({
+  schedule: full,
+  userRef,
+  query = "",
+  onlyMine = false,
+}: TaskTableProps) {
   const t = await getTranslations("Tasks");
   const format = await getFormatter();
   const doubleDutyHint = t("doubleDutyHint");
@@ -31,11 +42,59 @@ export async function TaskTable({ schedule, mine }: TaskTableProps) {
       timeZone: "Europe/Amsterdam",
     });
 
-  if (!schedule.matches.length && !schedule.hall_slots.length) {
+  if (!full.matches.length && !full.hall_slots.length) {
     return (
       <p className="mt-12 border border-line bg-paper p-8 text-center text-ink-muted">
         {t("tableEmpty")}
       </p>
+    );
+  }
+
+  const schedule = filterSchedule(
+    full,
+    { q: query, mine: onlyMine && userRef !== null },
+    userRef,
+  );
+  const pdf = buildPdfData(full, {
+    day,
+    head: Object.fromEntries(
+      [
+        "home",
+        "away",
+        "date",
+        "time",
+        "field",
+        "hallDuty",
+        "other",
+        ...TASK_COLUMNS,
+      ].map((k) => [k, t(k as "home")]),
+    ) as Parameters<typeof buildPdfData>[1]["head"],
+  });
+  const toolbar = (
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <TaskFilters
+        query={query}
+        onlyMine={onlyMine && userRef !== null}
+        canFilterMine={userRef !== null}
+      />
+      <DownloadPdfButton
+        data={pdf}
+        title={`${t("title")} ${full.season}`}
+        hallTitle={t("hallDuty")}
+        fileName={`takenschema-${full.season.replace(/\W+/g, "-")}-h${full.half}.pdf`}
+        label={t("downloadPdf")}
+      />
+    </div>
+  );
+
+  if (!schedule.matches.length && !schedule.hall_slots.length) {
+    return (
+      <div className="mt-8">
+        {toolbar}
+        <p className="mt-8 border border-line bg-paper p-8 text-center text-ink-muted">
+          {t("noMatches")}
+        </p>
+      </div>
     );
   }
 
@@ -72,7 +131,8 @@ export async function TaskTable({ schedule, mine }: TaskTableProps) {
 
   return (
     <div className="mt-8">
-      <div className="max-h-[80vh] overflow-auto border border-line">
+      {toolbar}
+      <div className="mt-4 max-h-[80vh] overflow-auto border border-line">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{t("caption")}</caption>
           <thead>
@@ -127,7 +187,7 @@ export async function TaskTable({ schedule, mine }: TaskTableProps) {
                   {spans.slot[i] > 0 && (
                     <td
                       rowSpan={spans.slot[i]}
-                      className={`whitespace-nowrap px-3 py-2 align-top ${hallDuty?.some((s) => isMine(s.assignee, mine)) ? MINE : ""}`}
+                      className={`whitespace-nowrap px-3 py-2 align-top ${hallDuty?.some((s) => isMine(s.assignee, userRef)) ? MINE : ""}`}
                     >
                       {hallDuty
                         ? hallDuty.map((s, j) => (
@@ -145,7 +205,7 @@ export async function TaskTable({ schedule, mine }: TaskTableProps) {
                   {TASK_COLUMNS.map((c) => (
                     <td
                       key={c}
-                      className={`whitespace-nowrap px-3 py-2 ${cols[c] && isMine(cols[c].assignee, mine) ? MINE : ""}`}
+                      className={`whitespace-nowrap px-3 py-2 ${cols[c] && isMine(cols[c].assignee, userRef) ? MINE : ""}`}
                     >
                       {cols[c] ? (
                         <TaskAssignment
@@ -162,7 +222,7 @@ export async function TaskTable({ schedule, mine }: TaskTableProps) {
                   ))}
                   {showOther && (
                     <td
-                      className={`whitespace-nowrap px-3 py-2 ${other.some((o) => isMine(o.assignee, mine)) ? MINE : ""}`}
+                      className={`whitespace-nowrap px-3 py-2 ${other.some((o) => isMine(o.assignee, userRef)) ? MINE : ""}`}
                     >
                       {other.length
                         ? other.map((o, j) => (
@@ -196,7 +256,7 @@ export async function TaskTable({ schedule, mine }: TaskTableProps) {
             {orphans.map((s) => (
               <li
                 key={`${s.date}-${s.start_time}-${s.assignee.short_name}`}
-                className={`flex justify-between gap-4 p-3 text-sm ${isMine(s.assignee, mine) ? MINE : ""}`}
+                className={`flex justify-between gap-4 p-3 text-sm ${isMine(s.assignee, userRef) ? MINE : ""}`}
               >
                 <span className="text-ink-muted">
                   {day(s.date)} · {s.start_time.slice(0, 5)}

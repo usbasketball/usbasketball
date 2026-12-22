@@ -8,6 +8,9 @@ vi.mock("next-intl/server", () => ({
   }),
 }));
 
+vi.mock("./TaskFilters", () => ({ TaskFilters: () => null }));
+vi.mock("./DownloadPdfButton", () => ({ DownloadPdfButton: () => null }));
+
 import { TaskTable } from "./TaskTable";
 import type { TaskSchedule } from "@/lib/task-schedule";
 
@@ -41,8 +44,11 @@ const base: TaskSchedule = {
   ],
 };
 
-const render = async (schedule: TaskSchedule, mine: string | null = null) =>
-  renderToStaticMarkup(await TaskTable({ schedule, mine }));
+const render = async (
+  schedule: TaskSchedule,
+  mine: string | null = null,
+  extra: { query?: string; onlyMine?: boolean } = {},
+) => renderToStaticMarkup(await TaskTable({ schedule, userRef: mine, ...extra }));
 
 describe("TaskTable", () => {
   it("shows the empty message without matches or hall duty", async () => {
@@ -78,5 +84,19 @@ describe("TaskTable", () => {
     const html = await render({ ...base, matches: [m], hall_slots: [] });
     expect(html.match(/NBB/g)).toHaveLength(2);
     expect(html).not.toContain("Other");
+  });
+
+  it("filters by assignee name and shows noMatches when nothing fits", async () => {
+    const html = await render(base, null, { query: "kim" });
+    expect(html).toContain("Kim");
+    expect(html).not.toContain("Orla");
+    expect(await render(base, null, { query: "zzz" })).toContain("noMatches");
+  });
+
+  it("shows only the member's own duties when onlyMine is on", async () => {
+    expect(await render(base, "me", { onlyMine: true })).toContain("Sam");
+    expect(await render(base, "nobody", { onlyMine: true })).toContain(
+      "noMatches",
+    );
   });
 });
