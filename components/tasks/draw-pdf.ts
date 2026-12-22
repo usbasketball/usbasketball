@@ -30,6 +30,8 @@ export function drawTaskPdf(
   const right = doc.internal.pageSize.getWidth() - left;
   if (data.updated) doc.text(data.updated, right, 14, { align: "right" });
   doc.text(data.downloaded, right, 18, { align: "right" });
+  const noteY = top + LOGO_HEIGHT + 5;
+  data.notes.forEach((n, i) => doc.text(n, left, noteY + i * 3.5));
   doc.setTextColor(0);
   autoTable(doc, {
     head: [data.head],
@@ -44,7 +46,7 @@ export function drawTaskPdf(
         },
       })),
     ),
-    startY: top + LOGO_HEIGHT + 4,
+    startY: noteY + data.notes.length * 3.5,
     theme: "plain",
     styles: { fontSize: 7, cellPadding: 1.5, lineColor: 220, lineWidth: 0 },
     headStyles: { fillColor: [40, 40, 40], textColor: 255 },

@@ -49,6 +49,8 @@ describe("getTaskPdfData", () => {
     });
     expect(data?.title).toContain("US Basketball");
     expect(data?.updated).toBeNull();
+    expect(data?.notes).toHaveLength(3);
+    expect(data?.notes[2]).toMatch(/^\(×2\)/);
   });
 
   it("returns null without a session", async () => {

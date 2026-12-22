@@ -51,6 +51,7 @@ export async function getTaskPdfData(locale: string): Promise<PdfData | null> {
       : null,
     downloaded: t("pdfDownloaded", { when: stamp(new Date()) }),
     hallTitle: t("hallDuty"),
+    notes: [t("pdfLatest"), t("pdfPresent"), `(×2): ${t("doubleDutyHint")}`],
     day: (d) =>
       format.dateTime(new Date(`${d}T12:00:00Z`), {
         weekday: "short",

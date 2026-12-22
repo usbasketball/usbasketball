@@ -46,6 +46,7 @@ const data: PdfData = {
   updated: "Last updated at 10 Jan",
   downloaded: "Downloaded at 11 Jan",
   hallTitle: "Hall duty",
+  notes: ["Latest at example.com/tasks", "Be present 15 minutes before"],
   head: ["Home", "Date"],
   rows: [
     {
@@ -84,6 +85,7 @@ describe("DownloadPdfButton", () => {
         data.subtitle,
         data.updated,
         data.downloaded,
+        ...data.notes,
       ]),
     );
     const opts = m.autoTable.mock.calls[0][1];

@@ -332,6 +332,8 @@
     "downloadPdf": "Download PDF",
     "refreshed": "Laatst bijgewerkt op {when}.",
     "pdfScope": "Seizoen {season} · {half, select, 1 {eerste helft} 2 {tweede helft} other {helft {half}}}",
+    "pdfLatest": "Het meest actuele takenschema staat altijd op https://usbasketball.nl/tasks.",
+    "pdfPresent": "Wees 15 minuten voor aanvang van de wedstrijd waarvoor je een taak hebt aanwezig.",
     "pdfDownloaded": "Gedownload op {when}."
   },
   "ConfidentialCounsellor": {

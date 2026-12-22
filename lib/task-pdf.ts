@@ -20,6 +20,8 @@ export interface PdfLabels {
   updated: string | null;
   downloaded: string;
   hallTitle: string;
+  /** Small print under the heading. */
+  notes: string[];
 }
 
 /** A table cell; `rowSpan` is set on the merged date, time and hall-duty cells. */
@@ -42,7 +44,7 @@ export interface PdfRow {
 
 export interface PdfData extends Pick<
   PdfLabels,
-  "title" | "subtitle" | "updated" | "downloaded" | "hallTitle"
+  "title" | "subtitle" | "updated" | "downloaded" | "hallTitle" | "notes"
 > {
   head: string[];
   rows: PdfRow[];
@@ -58,7 +60,7 @@ const latin1 = (s: string) =>
 
 const who = (a: Assignee, weight?: number) =>
   latin1(
-    `${a.short_name}${a.team ? ` · ${a.team}` : ""}${weight === 2 ? " ×2" : ""}`,
+    `${a.short_name}${a.team ? ` · ${a.team}` : ""}${weight === 2 ? " (×2)" : ""}`,
   );
 
 /** Plain data for the PDF: always the full schedule, nothing about the viewer. */

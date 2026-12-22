@@ -10,6 +10,7 @@ const labels = {
   updated: "Last updated",
   downloaded: "Downloaded",
   hallTitle: "Hall duty",
+  notes: ["n1", "n2"],
 };
 const texts = (r: PdfRow) => r.cells.map((c) => c.text);
 const who = (short_name: string) => ({
@@ -58,7 +59,7 @@ describe("buildPdfData", () => {
   it("builds one neutral row per match", () => {
     // The Other column is left out when nobody has an other duty.
     expect(head).toHaveLength(rows[0].cells.length);
-    expect(texts(rows[0])).toContain("Kim · H1 ×2");
+    expect(texts(rows[0])).toContain("Kim · H1 (×2)");
     expect(texts(rows[0])).toContain("Hal · H1");
     expect(texts(rows[0]).filter((c) => c === "NBB")).toHaveLength(2);
     expect(JSON.stringify(rows)).not.toContain("secret");
@@ -71,6 +72,7 @@ describe("buildPdfData", () => {
       updated: "Last updated",
       downloaded: "Downloaded",
       hallTitle: "Hall duty",
+      notes: ["n1", "n2"],
     });
   });
 

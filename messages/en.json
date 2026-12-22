@@ -332,6 +332,8 @@
     "downloadPdf": "Download PDF",
     "refreshed": "Last updated at {when}.",
     "pdfScope": "Season {season} · {half, select, 1 {first half} 2 {second half} other {half {half}}}",
+    "pdfLatest": "The latest task schedule is always at https://usbasketball.nl/tasks.",
+    "pdfPresent": "Be present 15 minutes before the start of the match you have a duty at.",
     "pdfDownloaded": "Downloaded at {when}."
   },
   "Learning": {
