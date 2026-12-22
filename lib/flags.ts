@@ -7,3 +7,10 @@ export const tasksTable = flag<boolean>({
   adapter: vercelAdapter(),
   defaultValue: false,
 });
+
+// Off by default: hides the "Download PDF" button on the /tasks table.
+export const tasksPdfDownload = flag<boolean>({
+  key: "tasks-pdf-download",
+  adapter: vercelAdapter(),
+  defaultValue: false,
+});

@@ -13,6 +13,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 vi.mock("./TaskFilters", () => ({ TaskFilters: () => null }));
 vi.mock("./DownloadPdfButton", () => ({ DownloadPdfButton: () => null }));
+vi.mock("@/lib/flags", () => ({ tasksPdfDownload: async () => true }));
 
 import { TaskTable } from "./TaskTable";
 import type { TaskSchedule } from "@/lib/task-schedule";

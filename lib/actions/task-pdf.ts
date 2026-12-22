@@ -1,8 +1,9 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { auth0, authEnabled } from "@/lib/auth";
-import { tasksTable } from "@/lib/flags";
+import { tasksPdfDownload, tasksTable } from "@/lib/flags";
 import { TASK_COLUMNS } from "@/lib/task-grid";
 import { buildPdfData, type PdfData, type PdfLabels } from "@/lib/task-pdf";
 import { getTaskSchedule } from "@/lib/task-schedule";
@@ -11,9 +12,19 @@ import { getTaskSchedule } from "@/lib/task-schedule";
 export async function getTaskPdfData(): Promise<PdfData | null> {
   const session = authEnabled() ? await auth0.getSession() : null;
   // Flag off: /tasks serves the CMS PDF, so there is nothing to generate.
-  if (!session || !(await tasksTable())) return null;
+  const f = [!!session, await tasksTable(), await tasksPdfDownload()];
+  if (f.includes(false)) {
+    Sentry.captureMessage("task-pdf: unavailable", {
+      level: "warning",
+      extra: { session: f[0], tasksTable: f[1], tasksPdfDownload: f[2] },
+    });
+    return null;
+  }
   const schedule = await getTaskSchedule();
-  if (!schedule) return null;
+  if (!schedule) {
+    Sentry.captureMessage("task-pdf: no schedule", { level: "warning" });
+    return null;
+  }
 
   const t = await getTranslations("Tasks");
   const format = await getFormatter();

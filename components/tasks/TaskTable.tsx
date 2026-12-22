@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { DownloadPdfButton } from "@/components/tasks/DownloadPdfButton";
 import { TaskFilters } from "@/components/tasks/TaskFilters";
 import { TaskAssignment } from "@/components/tasks/TaskAssignment";
+import { tasksPdfDownload } from "@/lib/flags";
 import type { TaskSchedule, HallSlot } from "@/lib/task-schedule";
 
 // Cell background for the member's own duty.
@@ -32,6 +33,7 @@ export async function TaskTable({
 }: TaskTableProps) {
   const t = await getTranslations("Tasks");
   const format = await getFormatter();
+  const showPdf = await tasksPdfDownload();
   const doubleDutyHint = t("doubleDutyHint");
   const day = (d: string) =>
     format.dateTime(new Date(`${d}T12:00:00Z`), {
@@ -62,14 +64,16 @@ export async function TaskTable({
         onlyMine={onlyMine && userRef !== null}
         canFilterMine={userRef !== null}
       />
-      <DownloadPdfButton
-        title={`${t("title")} ${full.season}`}
-        hallTitle={t("hallDuty")}
-        fileName={`takenschema-${full.season.replace(/\W+/g, "-")}-h${full.half}.pdf`}
-        label={t("downloadPdf")}
-        busyLabel={t("pdfBusy")}
-        errorLabel={t("pdfError")}
-      />
+      {showPdf && (
+        <DownloadPdfButton
+          title={`${t("title")} ${full.season}`}
+          hallTitle={t("hallDuty")}
+          fileName={`takenschema-${full.season.replace(/\W+/g, "-")}-h${full.half}.pdf`}
+          label={t("downloadPdf")}
+          busyLabel={t("pdfBusy")}
+          errorLabel={t("pdfError")}
+        />
+      )}
     </div>
   );
 
