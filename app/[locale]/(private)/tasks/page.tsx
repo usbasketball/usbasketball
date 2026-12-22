@@ -44,7 +44,7 @@ export default async function TasksPage({ params, searchParams }: Props) {
 
   return (
     <div
-      className={`mx-auto px-4 py-16 sm:px-6 ${schedule ? "max-w-7xl" : "max-w-3xl"}`}
+      className={`mx-auto px-4 py-16 sm:px-6 ${schedule ? "max-w-[96rem]" : "max-w-3xl"}`}
     >
       <h1 className="font-display text-4xl uppercase tracking-wide text-ink sm:text-5xl">
         {t("title")}

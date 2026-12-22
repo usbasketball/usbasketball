@@ -123,7 +123,8 @@ export async function TaskTable({
   return (
     <div className="mt-8">
       {toolbar}
-      <div className="mt-4 max-h-[80vh] overflow-auto border border-line">
+      {/* relative: keeps the sr-only text inside the scroller, else it extends the page below the footer */}
+      <div className="relative mt-4 max-h-[80vh] overflow-auto border border-line">
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{t("caption")}</caption>
           <thead>
@@ -154,12 +155,12 @@ export async function TaskTable({
                   key={`${m.date}-${m.start_time}-${m.home_team}-${m.away_team}`}
                   className={`${border} ${tint}`}
                 >
-                  <td className="whitespace-nowrap px-3 py-2">{m.home_team}</td>
-                  <td className="whitespace-nowrap px-3 py-2">{m.away_team}</td>
+                  <td className="px-3 py-2">{m.home_team}</td>
+                  <td className="px-3 py-2">{m.away_team}</td>
                   {spans.date[i] > 0 && (
                     <td
                       rowSpan={spans.date[i]}
-                      className="whitespace-nowrap bg-paper px-3 py-2 align-top font-semibold"
+                      className="bg-paper px-3 py-2 align-top font-semibold"
                     >
                       {day(m.date)}
                     </td>
