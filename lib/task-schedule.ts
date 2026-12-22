@@ -11,8 +11,19 @@ const assignee = z.object({
   member_ref: z.string().nullable().optional(),
 });
 
+export type Assignee = z.infer<typeof assignee>;
+
 // Workload the duty counts (×2 for a double duty); not sent by older servers.
 const weight = z.number().optional();
+
+const hallSlot = z.object({
+  date: z.string(),
+  start_time: z.string(),
+  weight,
+  assignee,
+});
+
+export type HallSlot = z.infer<typeof hallSlot>;
 
 // Allow-list mirror of GET /public/v1/task-schedule (usbasketball/us).
 const schema = z.object({
@@ -33,9 +44,7 @@ const schema = z.object({
       ),
     }),
   ),
-  hall_slots: z.array(
-    z.object({ date: z.string(), start_time: z.string(), weight, assignee }),
-  ),
+  hall_slots: z.array(hallSlot),
 });
 
 export type TaskSchedule = z.infer<typeof schema>;

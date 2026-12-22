@@ -8,20 +8,20 @@ import {
   isMine,
 } from "@/lib/task-grid";
 import { TaskAssignment } from "@/components/tasks/TaskAssignment";
-import type { TaskSchedule } from "@/lib/task-schedule";
+import type { TaskSchedule, HallSlot } from "@/lib/task-schedule";
 
 // Cell background for the member's own duty.
 const MINE = "bg-amber-100";
 
-type HallSlot = TaskSchedule["hall_slots"][number];
+interface TaskTableProps {
+  schedule: TaskSchedule;
+  mine: string | null;
+}
 
 export async function TaskTable({
   schedule,
   mine,
-}: {
-  schedule: TaskSchedule;
-  mine: string | null;
-}) {
+}: TaskTableProps) {
   const t = await getTranslations("Tasks");
   const format = await getFormatter();
   const day = (d: string) =>
