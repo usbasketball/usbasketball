@@ -1,15 +1,19 @@
 "use server";
 
 import * as Sentry from "@sentry/nextjs";
+import { hasLocale } from "next-intl";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { auth0, authEnabled } from "@/lib/auth";
 import { tasksPdfDownload, tasksTable } from "@/lib/flags";
 import { TASK_COLUMNS } from "@/lib/task-grid";
 import { buildPdfData, type PdfData, type PdfLabels } from "@/lib/task-pdf";
+import { routing } from "@/i18n/routing";
 import { getTaskSchedule } from "@/lib/task-schedule";
 
 /** The full, neutral schedule for the PDF; built on click so it stays out of the page payload. Null when unavailable. */
-export async function getTaskPdfData(): Promise<PdfData | null> {
+export async function getTaskPdfData(locale: string): Promise<PdfData | null> {
+  // Client input; and an explicit locale keeps next-intl off root params, which actions cannot use.
+  if (!hasLocale(routing.locales, locale)) return null;
   const session = authEnabled() ? await auth0.getSession() : null;
   // Flag off: /tasks serves the CMS PDF, so there is nothing to generate.
   const f = [!!session, await tasksTable(), await tasksPdfDownload()];
@@ -26,8 +30,8 @@ export async function getTaskPdfData(): Promise<PdfData | null> {
     return null;
   }
 
-  const t = await getTranslations("Tasks");
-  const format = await getFormatter();
+  const t = await getTranslations({ locale, namespace: "Tasks" });
+  const format = await getFormatter({ locale });
   const keys = [
     "home",
     "away",

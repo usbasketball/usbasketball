@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "next-intl";
 import * as Sentry from "@sentry/nextjs";
 import { getTaskPdfData } from "@/lib/actions/task-pdf";
 
@@ -21,6 +22,7 @@ export function DownloadPdfButton({
   busyLabel,
   errorLabel,
 }: Props) {
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -28,7 +30,7 @@ export function DownloadPdfButton({
     setBusy(true);
     setFailed(false);
     try {
-      const data = await getTaskPdfData();
+      const data = await getTaskPdfData(locale);
       if (!data) throw new Error("no data");
       // Loaded on click so the PDF libraries stay out of the page bundle.
       const [{ jsPDF }, { default: autoTable }] = await Promise.all([
@@ -79,7 +81,7 @@ export function DownloadPdfButton({
         type="button"
         onClick={download}
         disabled={busy}
-        className="border border-line px-4 py-2 text-sm font-semibold uppercase tracking-wide text-ink transition-colors hover:bg-paper disabled:opacity-50"
+        className="border border-line px-4 py-2 text-sm font-semibold uppercase tracking-wide text-ink transition-colors hover:bg-paper enabled:cursor-pointer disabled:opacity-50"
       >
         {busy ? busyLabel : label}
       </button>

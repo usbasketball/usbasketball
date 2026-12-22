@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   autoTable: vi.fn(),
 }));
 vi.mock("@/lib/actions/task-pdf", () => ({ getTaskPdfData: m.getData }));
+vi.mock("next-intl", () => ({ useLocale: () => "nl" }));
 vi.mock("jspdf", () => ({
   jsPDF: vi.fn(function () {
     return {
@@ -52,6 +53,7 @@ describe("DownloadPdfButton", () => {
     m.getData.mockResolvedValue(data);
     const { el } = mount(<DownloadPdfButton {...props} />);
     await click(el);
+    expect(m.getData).toHaveBeenCalledWith("nl");
     expect(m.save).toHaveBeenCalledWith("plan.pdf");
     expect(m.text).toHaveBeenCalledWith("Task schedule 2026", 14, 14);
     const opts = m.autoTable.mock.calls[0][1];
