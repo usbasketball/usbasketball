@@ -68,7 +68,7 @@ Dependencies point downward: pages import components and `lib/`; components impo
 | `/signup` | `(public)` | Interest form |
 | `/register` | `(public)` | Foys form, only with a valid signed link |
 | `/login` | `(public)` | Gateway to `/auth/login` |
-| `/me`, `/tasks`, `/alv` | `(private)` | Require an Auth0 session. `/tasks` shows the table from the us server (`lib/task-schedule.ts`, behind the `tasks-table` flag) or else the Payload PDF |
+| `/me`, `/tasks`, `/alv` | `(private)` | Require an Auth0 session. `/tasks` shows the table from the us server (`lib/task-schedule.ts`, behind the `tasks-table` flag; the PDF download button is behind `tasks-pdf-download`) or else the Payload PDF |
 | `/auth/login`, `/auth/logout`, `/auth/callback` | none | No files: handled by the Auth0 middleware in `proxy.ts` |
 | `/admin`, `/api/*` | `(payload)` | Payload admin and REST API; own root layout, skipped by `proxy.ts` |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | none | Generated metadata routes |
