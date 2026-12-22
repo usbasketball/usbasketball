@@ -154,12 +154,12 @@ export async function TaskTable({
                   key={`${m.date}-${m.start_time}-${m.home_team}-${m.away_team}`}
                   className={`${border} ${tint}`}
                 >
-                  <td className="whitespace-nowrap px-3 py-2">{m.home_team}</td>
-                  <td className="whitespace-nowrap px-3 py-2">{m.away_team}</td>
+                  <td className="px-3 py-2">{m.home_team}</td>
+                  <td className="px-3 py-2">{m.away_team}</td>
                   {spans.date[i] > 0 && (
                     <td
                       rowSpan={spans.date[i]}
-                      className="whitespace-nowrap bg-paper px-3 py-2 align-top font-semibold"
+                      className="bg-paper px-3 py-2 align-top font-semibold"
                     >
                       {day(m.date)}
                     </td>
