@@ -25,7 +25,7 @@ const hallSlot = z.object({
 
 export type HallSlot = z.infer<typeof hallSlot>;
 
-// Allow-list mirror of GET /public/v1/task-schedule (usbasketball/us).
+// Allow-list mirror of GET /public/v1/task-schedule (usbasketball/bestuur).
 const schema = z.object({
   season: z.string(),
   half: z.number(),
